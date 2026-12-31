@@ -13,6 +13,7 @@ describe("InviteComponent", () => {
     const writeText = jest.fn();
     const execCommand = jest.fn();
     const closed = jest.fn();
+    const roomName = signal("LAKE");
     const players = signal<Partial<Player>[]>([]);
     const page = () => fixture.nativeElement as HTMLElement;
     const dialog = () => page().querySelector("dialog") as HTMLDialogElement;
@@ -23,7 +24,14 @@ describe("InviteComponent", () => {
 
     async function open(): Promise<void> {
         fixture = TestBed.createComponent(InviteComponent);
+        // The guard against double taps only looks into the app
+        page().parentElement?.setAttribute("id", "app");
         fixture.componentInstance.closed.subscribe(closed);
+        await fixture.whenStable();
+    }
+
+    async function codeLoads(): Promise<void> {
+        await new Promise(resolve => setTimeout(resolve));
         await fixture.whenStable();
     }
 
@@ -35,7 +43,7 @@ describe("InviteComponent", () => {
 
     async function tapAt(target: Element, pressedAt = target): Promise<void> {
         pressedAt.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-        target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        target.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
         await fixture.whenStable();
     }
 
@@ -43,6 +51,7 @@ describe("InviteComponent", () => {
         for (const mock of [share, writeText, execCommand, closed]) {
             mock.mockReset();
         }
+        roomName.set("LAKE");
         players.set([{ id: "1", name: "Mia" }]);
         Object.assign(navigator, { share, clipboard: { writeText } });
         Object.assign(document, { execCommand });
@@ -59,7 +68,7 @@ describe("InviteComponent", () => {
             }
         });
         TestBed.configureTestingModule({
-            providers: [{ provide: RoomView, useValue: { roomName: signal("LAKE"), players, lookOf: () => 0 } }]
+            providers: [{ provide: RoomView, useValue: { roomName, players, lookOf: () => 0 } }]
         });
     });
 
@@ -71,9 +80,21 @@ describe("InviteComponent", () => {
         expect(dialog().querySelector("h2")?.textContent).toBe("Invite friends to LAKE");
         expect(document.activeElement).toBe(dialog().querySelector("h2"));
         expect(dialog().textContent).toContain(LINK);
-        await new Promise(resolve => setTimeout(resolve));
-        await fixture.whenStable();
+        await codeLoads();
         expect(dialog().querySelector("svg[role=img] path")?.getAttribute("d")).toBe(qrCodeOf(LINK).path);
+    });
+
+    it("still has the link when the code does not load", async () => {
+        jest.doMock("./qr-code", () => {
+            throw new Error("offline");
+        });
+        await open();
+        await codeLoads();
+        jest.dontMock("./qr-code");
+        expect(dialog().textContent).toContain("The code did not load. Send the link.");
+        expect(dialog().querySelector("svg[role=img]")).toBeNull();
+        await tap("Copy link");
+        expect(writeText).toHaveBeenCalledWith(LINK);
     });
 
     it("tells when friends sit down", async () => {
@@ -142,8 +163,29 @@ describe("InviteComponent", () => {
         await open();
         await tap("Close");
         expect(closed).toHaveBeenCalledTimes(1);
+        fixture.destroy();
         expect(back).toHaveBeenCalledTimes(1);
         back.mockRestore();
+    });
+
+    it.each([
+        ["takes its step back when the round starts", "LAKE", 1],
+        ["leaves the history to the router on the way home", "", 0]
+    ])("%s", async (_, room, steps) => {
+        const back = jest.spyOn(history, "back").mockImplementation();
+        await open();
+        roomName.set(room);
+        fixture.destroy();
+        expect(back).toHaveBeenCalledTimes(steps);
+        back.mockRestore();
+    });
+
+    it("uses the step that is left from before a reload", async () => {
+        history.replaceState({ tellItInvite: true }, "");
+        const pushState = jest.spyOn(history, "pushState");
+        await open();
+        expect(pushState).not.toHaveBeenCalled();
+        pushState.mockRestore();
     });
 
     it("closes with the back button, which already took the step", async () => {
@@ -156,9 +198,11 @@ describe("InviteComponent", () => {
         back.mockRestore();
     });
 
-    it("closes with a tap beside the card, but not when marking the link ends there", async () => {
+    it("closes with a tap beside the card, but not with a double tap on Invite or when marking the link ends there", async () => {
         const back = jest.spyOn(history, "back").mockImplementation();
         await open();
+        await tapAt(dialog());
+        expect(closed).not.toHaveBeenCalled();
         await new Promise(resolve => setTimeout(resolve, 400));
         const address = dialog().querySelector(".address") as Element;
         await tapAt(address);

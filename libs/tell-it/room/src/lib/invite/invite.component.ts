@@ -3,6 +3,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     ElementRef,
     inject,
     output,
@@ -59,10 +60,13 @@ export class InviteComponent {
     protected readonly MOST_TOKENS = 5;
     /** Marking the link with the mouse can end outside, that is no tap beside the card */
     protected isPressedOutside = false;
+    private isStepTaken = false;
     private copiedTimer?: ReturnType<typeof setTimeout>;
 
     constructor() {
         afterNextRender(() => this.open());
+        // The round starts and the whole screen goes away. On the way home the router is already changing the history
+        inject(DestroyRef).onDestroy(() => this.view.roomName() && this.takeBackStep());
         import("./qr-code").then(
             ({ qrCodeOf }) => this.code.set(qrCodeOf(this.link)),
             () => this.hasNoCode.set(true)
@@ -77,11 +81,8 @@ export class InviteComponent {
         this.dialog().nativeElement.close();
     }
 
-    /** After every way of closing. When the round starts, the whole screen goes away instead, and so does this */
     protected finish(): void {
-        if (history.state?.[HISTORY_MARK]) {
-            history.back();
-        }
+        this.takeBackStep();
         this.closed.emit();
     }
 
@@ -116,8 +117,19 @@ export class InviteComponent {
         this.dialog().nativeElement.showModal();
         this.title().nativeElement.focus();
         this.guard.dialogAppeared();
-        // The router keeps its own values in the state
-        history.pushState({ ...history.state, [HISTORY_MARK]: true }, "");
+        // After a reload the step is still there
+        if (!hasStep()) {
+            // The router keeps its own values in the state
+            history.pushState({ ...history.state, [HISTORY_MARK]: true }, "");
+        }
+    }
+
+    private takeBackStep(): void {
+        // Going back takes a moment. Until then the step still looks as if it was there
+        if (hasStep() && !this.isStepTaken) {
+            this.isStepTaken = true;
+            history.back();
+        }
     }
 
     private async copyLink(): Promise<boolean> {
@@ -130,4 +142,8 @@ export class InviteComponent {
             return document.execCommand("copy");
         }
     }
+}
+
+function hasStep(): boolean {
+    return !!history.state?.[HISTORY_MARK];
 }
