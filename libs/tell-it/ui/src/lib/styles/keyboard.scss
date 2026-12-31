@@ -1,0 +1,44 @@
+.tight .write :is(.campslot, .mates, .back, .hiddenlines) {
+    display: none;
+}
+
+.tight .sheet {
+    border-radius: 0;
+    padding-top: 0.6rem;
+    gap: 0.5rem;
+    animation: none;
+}
+
+.tight .whoby .tok {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+}
+
+.tight .whoby h1 {
+    font-size: 1.3125rem;
+}
+
+.tight .told {
+    font-size: 1.5rem;
+    line-height: 1.24;
+}
+
+.tight textarea {
+    min-height: 5rem;
+    font-size: 1.4375rem;
+    line-height: 1.3;
+    padding-block: 0.45rem;
+}
+
+.tight .write .btn.main {
+    min-height: 3.5rem;
+}
+
+.tight .write label {
+    margin-bottom: 0.25rem;
+}
+
+.tight .write .whoby p {
+    display: none;
+}

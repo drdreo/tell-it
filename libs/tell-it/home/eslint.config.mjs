@@ -27,7 +27,7 @@ export default [
                     "error",
                     {
                         type: "attribute",
-                        prefix: "socketTemplateApp",
+                        prefix: "tellIt",
                         style: "camelCase"
                     }
                 ],
@@ -35,7 +35,7 @@ export default [
                     "error",
                     {
                         type: "element",
-                        prefix: "tell-it-app",
+                        prefix: "tell-it",
                         style: "kebab-case"
                     }
                 ],

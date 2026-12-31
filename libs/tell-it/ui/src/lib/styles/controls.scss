@@ -1,0 +1,136 @@
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.125rem;
+    padding: 0.5rem 1.15rem;
+    border: 0;
+    border-radius: 1.6rem;
+    background: var(--pine);
+    color: var(--cream);
+    font: 700 1.0625rem/1.15 var(--fun);
+    letter-spacing: -0.005em;
+    text-align: center;
+    transition: transform 0.5s var(--spring);
+}
+
+.btn.main {
+    width: 100%;
+    min-height: 4rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: 2rem;
+    background: var(--ember);
+    color: var(--ink);
+    font-size: 1.4375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.btn.wide {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.1875rem;
+}
+
+.btn:active {
+    transform: scale(0.94);
+    transition-duration: 0.08s;
+}
+
+.btn[aria-disabled="true"] {
+    background: #cfc4b2;
+}
+
+.btn svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: none;
+}
+
+.btn .go {
+    transition: transform 0.5s var(--spring);
+}
+
+.btn:active .go {
+    transform: translateX(0.5rem);
+}
+
+:is(button, input, textarea, summary):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+:is(.sheet, .page, .dock) :is(button, textarea):focus-visible {
+    outline-color: var(--ink);
+}
+
+.pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.pair .btn {
+    flex: 1 1 auto;
+    width: auto;
+    padding-inline: 1rem;
+}
+
+.pair .main {
+    flex-grow: 3;
+}
+
+.bar {
+    position: relative;
+    z-index: 6;
+}
+
+.bar:empty {
+    display: none;
+}
+
+.bar .btn.new {
+    animation: pop 0.7s var(--spring);
+}
+
+@keyframes pop {
+    from {
+        transform: translateY(1.5rem) scale(0.8);
+        opacity: 0;
+    }
+}
+
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.nav:empty {
+    display: none;
+}
+
+.nav .btn {
+    padding-inline: 0.95rem;
+}
+
+.tok {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    color: var(--ink);
+    font: 800 1.125rem/1 var(--fun);
+}

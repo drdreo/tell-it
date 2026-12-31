@@ -1,32 +1,17 @@
-import { enableProdMode, importProvidersFrom, provideZonelessChangeDetection } from "@angular/core";
-import { environment } from "./environments/environment";
-import { AppComponent } from "./app/app.component";
-import { provideRouter, Routes } from "@angular/router";
-import { withInterceptorsFromDi, provideHttpClient } from "@angular/common/http";
-import { BrowserModule, bootstrapApplication } from "@angular/platform-browser";
+import { provideHttpClient } from "@angular/common/http";
+import { provideZonelessChangeDetection } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { provideRouter, withComponentInputBinding } from "@angular/router";
 import { API_URL_TOKEN } from "@tell-it/domain/tokens";
-
-const routes: Routes = [
-    {
-        path: "",
-        loadComponent: () => import("@tell-it/home").then(m => m.HomeComponent)
-    },
-    {
-        path: "room/:roomName",
-        loadComponent: () => import("@tell-it/room").then(m => m.RoomComponent)
-    }
-];
-
-if (environment.production) {
-    enableProdMode();
-}
+import { AppComponent } from "./app/app.component";
+import { routes } from "./app/app.routes";
+import { environment } from "./environments/environment";
 
 bootstrapApplication(AppComponent, {
     providers: [
         provideZonelessChangeDetection(),
-        importProvidersFrom(BrowserModule),
         { provide: API_URL_TOKEN, useValue: environment.api.url },
-        provideHttpClient(withInterceptorsFromDi()),
-        provideRouter(routes)
+        provideHttpClient(),
+        provideRouter(routes, withComponentInputBinding())
     ]
-}).catch(err => console.error(err));
+}).catch(error => console.error(error));

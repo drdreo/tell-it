@@ -1,0 +1,52 @@
+<div class="screen home" tellItScreen>
+    <div class="head">
+        <h1 class="logo" tabindex="-1">Tell<i>It</i></h1>
+        <p>
+            @if (invitedTo()) {
+                Your friends are at <b>{{ invitedTo() }}</b
+                >.
+            } @else {
+                You see one line. You add one line.<br />Nobody knows the whole story.
+            }
+            @if (draft()) {
+                <br /><b>Your unfinished line is safe.</b>
+            }
+        </p>
+    </div>
+    <div class="campslot" tellItCampSlot="bare"></div>
+    <div class="form">
+        @if (notice()) {
+            <p class="note" role="alert">
+                <span>{{ notice() }}</span>
+            </p>
+        }
+        <tell-it-connection-note title="No connection yet." hint="We keep trying." />
+        <tell-it-look-picker [(look)]="look" />
+        <div class="field">
+            <label for="name">Your name</label>
+            <input
+                #nameField
+                id="name"
+                autocomplete="given-name"
+                maxlength="20"
+                enterkeyhint="done"
+                aria-describedby="nameError"
+                [attr.aria-invalid]="nameError() ? true : null"
+                [value]="name()"
+                (input)="type(nameField.value)"
+                (keydown.enter)="finish($event)" />
+            <p class="err" id="nameError" role="alert">{{ nameError() }}</p>
+        </div>
+        <button
+            type="button"
+            class="btn main"
+            [attr.aria-disabled]="isJoining() || null"
+            (click)="go(invitedTo() ? sitDown : lightFire)">
+            <span>{{ isJoining() ? "One moment…" : invitedTo() ? "Sit down" : "Light a fire" }}</span>
+            <tell-it-icon name="go" />
+        </button>
+        <button type="button" class="btn wide" (click)="go(invitedTo() ? lightFire : pickFire)">
+            <span>{{ invitedTo() ? "Light a new fire" : "Join friends" }}</span>
+        </button>
+    </div>
+</div>

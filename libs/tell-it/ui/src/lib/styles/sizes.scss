@@ -1,0 +1,241 @@
+@media (max-height: 44rem) {
+    .write .campslot {
+        flex-basis: 19svh;
+    }
+
+    .sheet {
+        gap: 0.6rem;
+        padding-top: 0.95rem;
+    }
+
+    textarea {
+        min-height: 5.6rem;
+    }
+
+    .screen {
+        gap: 0.55rem;
+        padding-top: 0.8rem;
+    }
+
+    .write {
+        padding-top: 0;
+        gap: 0;
+    }
+}
+
+/* Short phones, and phones whose browser bars take a part of the screen */
+@media (max-height: 38rem) {
+    .campslot {
+        min-height: 12rem;
+    }
+
+    .home .campslot {
+        min-height: 6.5rem;
+    }
+
+    .logo {
+        font-size: clamp(3.4rem, 19cqw, 4.6rem);
+    }
+
+    .home .head p {
+        font-size: 1.0625rem;
+        line-height: 1.22;
+    }
+
+    .form {
+        gap: 0.5rem;
+    }
+
+    .picker button {
+        height: 3.3rem;
+    }
+
+    .picker .fig {
+        top: 0.15rem;
+    }
+
+    input {
+        min-height: 3.5rem;
+        padding-top: 1.35rem;
+    }
+
+    .field label {
+        top: 0.3rem;
+    }
+
+    .btn.main {
+        min-height: 3.5rem;
+        font-size: 1.3125rem;
+    }
+
+    .btn.wide {
+        min-height: 3.1rem;
+    }
+
+    .nav .btn {
+        min-height: 3rem;
+        padding-inline: 0.8rem;
+        font-size: 1rem;
+    }
+
+    .roomname {
+        font-size: min(3rem, 12.5cqw);
+    }
+
+    .fires button {
+        min-height: 4.2rem;
+    }
+}
+
+@media (max-height: 31rem) and (orientation: portrait) {
+    .home .campslot {
+        min-height: 0;
+        flex: 0 0 0;
+    }
+
+    body:has(.home) #camp {
+        opacity: 0;
+    }
+
+    .screen:not(.home, .write, .tell) .campslot {
+        min-height: 10.5rem;
+    }
+
+    h1 {
+        font-size: 1.75rem;
+    }
+
+    .logo {
+        font-size: 3.4rem;
+    }
+
+    .screen {
+        gap: 0.45rem;
+    }
+
+    .nav {
+        gap: 0.35rem;
+    }
+
+    .nav .btn {
+        min-height: 2.75rem;
+        padding-inline: 0.7rem;
+    }
+}
+
+@media (max-width: 22rem) {
+    .picker {
+        gap: 0.25rem;
+    }
+
+    .head p {
+        font-size: 1rem;
+        padding-inline: 0.7rem;
+    }
+
+    .nav {
+        gap: 0.35rem;
+    }
+
+    .nav .btn {
+        padding-inline: 0.7rem;
+    }
+
+    .tell .head h1 {
+        font-size: 1.75rem;
+    }
+}
+
+/* A phone on its side: the fire on the left, everything else on the right */
+@media (max-height: 31rem) and (orientation: landscape) {
+    .screen:not(.write, .tell) {
+        max-width: none;
+        padding-left: 50%;
+        justify-content: center;
+    }
+
+    .screen:not(.write, .tell) .campslot {
+        position: absolute;
+        left: 0;
+        top: 0.5rem;
+        width: 50%;
+        height: calc(100svh - 1rem);
+        min-height: 0;
+    }
+
+    .home .head p {
+        display: none;
+    }
+
+    .logo {
+        font-size: 3.2rem;
+    }
+
+    .form {
+        gap: 0.4rem;
+    }
+
+    .picker button {
+        height: 2.9rem;
+    }
+
+    .btn.main {
+        min-height: 3.1rem;
+    }
+
+    .btn.wide {
+        min-height: 2.9rem;
+    }
+
+    .screen > .bar {
+        flex: none;
+    }
+
+    .lanterns {
+        padding-bottom: 5rem;
+    }
+}
+
+/* Very large text: names as a plain list, nothing floats over the scene */
+@container (max-width: 17.5rem) {
+    .names {
+        display: grid;
+        gap: 0.35rem;
+    }
+
+    .names li {
+        padding: 0.3rem 0.8rem;
+        border-radius: 1rem;
+        background: var(--night);
+    }
+
+    .names b {
+        font-family: var(--fun);
+    }
+
+    .names span {
+        color: #ffd596;
+    }
+
+    .picker {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tell .bar {
+        position: static;
+    }
+
+    .lantern {
+        width: 100%;
+    }
+
+    .write .back {
+        position: static;
+        align-self: flex-start;
+        margin-top: 0.5rem;
+    }
+
+    .write .mates {
+        margin-top: 0.5rem;
+    }
+}

@@ -14,6 +14,7 @@ export class Speech {
     private readonly voice = inject(Voice);
     private readonly player = new Audio();
     private run = 0;
+    private runWithoutWorker = 0;
     private endLine: (() => void) | undefined;
     private readonly speaking = signal(false);
 
@@ -25,21 +26,16 @@ export class Speech {
         const run = ++this.run;
         this.speaking.set(true);
         this.unlock();
-        let isWorkerUp = true;
         for (let i = 0; i < lines.length; i++) {
-            const recording = isWorkerUp ? await this.voice.record(lines[i]).catch(() => null) : null;
+            const recording = await this.recordingOf(lines[i], run);
             if (run !== this.run) {
                 return "stopped";
             }
-            isWorkerUp = recording !== null;
-            if (isWorkerUp && i + 1 < lines.length) {
+            if (recording && i + 1 < lines.length) {
                 this.voice.record(lines[i + 1]).catch(() => undefined);
             }
             onLine(i);
-            let wasSpoken = recording !== null && (await this.play(recording));
-            if (!wasSpoken && run === this.run) {
-                wasSpoken = await this.speakWithPhone(lines[i]);
-            }
+            const wasSpoken = await this.speak(lines[i], recording, run);
             if (run !== this.run) {
                 return "stopped";
             }
@@ -76,6 +72,24 @@ export class Speech {
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
         return true;
+    }
+
+    /** After the first failure the phone reads the rest, two voices in one story would be odd */
+    private async recordingOf(line: string, run: number): Promise<Blob | null> {
+        if (this.runWithoutWorker === run) {
+            return null;
+        }
+        try {
+            return await this.voice.record(line);
+        } catch {
+            this.runWithoutWorker = run;
+            return null;
+        }
+    }
+
+    private async speak(line: string, recording: Blob | null, run: number): Promise<boolean> {
+        const wasPlayed = recording !== null && (await this.play(recording));
+        return wasPlayed || (run === this.run && (await this.speakWithPhone(line)));
     }
 
     private get phone(): SpeechSynthesis | undefined {
