@@ -205,6 +205,12 @@ describe("GameSession", () => {
             expect(session.notice()).toContain("voted you out");
         });
 
+        it("is explained when the list without me comes before the end of the connection", () => {
+            FakeSocket.last.say(ok("user_kicked", { kickedUser: "Me" }), users(ben));
+            refuse();
+            expect(session.notice()).toContain("voted you out");
+        });
+
         it("is not taken for a kick when somebody with my name had to go", () => {
             FakeSocket.last.say(ok("user_kicked", { kickedUser: "Me" }), users(user("Me", { id: "me1" }), ben));
             refuse();

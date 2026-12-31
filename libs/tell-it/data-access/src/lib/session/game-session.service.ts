@@ -404,7 +404,7 @@ export class GameSession {
             const me = this.room().players.find(({ id }) => id === this.myId());
             this.wasSentHome = message.data.kickedUser === me?.name;
         } else if (message.type === "users_update") {
-            this.wasSentHome = false;
+            this.wasSentHome &&= !message.data.users.some(({ id }) => id === this.myId());
         }
     }
 
