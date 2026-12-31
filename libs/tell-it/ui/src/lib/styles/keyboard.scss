@@ -1,4 +1,5 @@
-.tight .write :is(.campslot, .mates, .back, .hiddenlines) {
+// Very little height: the keyboard is open, or the phone is tiny. Only the paper stays
+.tight .write :is(.campslot, .mates, .hiddenlines) {
     display: none;
 }
 
@@ -41,4 +42,26 @@
 
 .tight .write .whoby p {
     display: none;
+}
+
+// The way to the fire is a small arrow in the corner of the paper. Without it, tiny phones could not vote or leave
+.tight .write .back {
+    top: 0.45rem;
+    left: auto;
+    right: max(0.8rem, calc(50% - 16.2rem));
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+}
+
+.tight .write .back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.tight .whoby {
+    padding-right: 3rem;
 }

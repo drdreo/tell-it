@@ -144,7 +144,7 @@
 /* Up to eight lanterns rise on one side, so that the forest can show its best on the other */
 .lanterns.side {
     --rows: 4;
-    --used: 19rem;
+    --used: 20.2rem;
     flex-wrap: nowrap;
     flex-direction: column;
     justify-content: center;
@@ -228,7 +228,7 @@
 
 @media (max-height: 44rem) {
     .lanterns.side {
-        --used: 12.6rem;
+        --used: 13.6rem;
         padding-bottom: 0.4rem;
     }
 

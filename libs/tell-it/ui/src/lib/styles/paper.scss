@@ -9,18 +9,9 @@
     background: var(--paper);
     color: var(--ink);
     border-radius: 2rem 2rem 0 0;
+    // More paper below the edge of the screen, for the moment when the sheet swings too high
+    box-shadow: 0 5rem 0 var(--paper);
     animation: sheet-in 0.75s cubic-bezier(0.2, 1.15, 0.35, 1);
-}
-
-.sheet::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 99%;
-    height: 5rem;
-    background: inherit;
-    z-index: -1;
 }
 
 @keyframes sheet-in {

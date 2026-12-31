@@ -57,8 +57,9 @@ export class DockComponent {
         let wasOpen = "";
         effect(() => {
             const name = this.view.dock();
-            if (name) {
-                setTimeout(() => this.focusQuestion());
+            if (this.question()) {
+                // Somebody else may ask while I read something, then the focus stays where it is
+                setTimeout(() => this.showQuestion(!!name));
             } else if (wasOpen) {
                 untracked(() => this.focusScreen());
             }
@@ -66,8 +67,10 @@ export class DockComponent {
         });
     }
 
-    private focusQuestion(): void {
-        this.host.querySelector("h2")?.focus({ preventScroll: true });
+    private showQuestion(hasFocus: boolean): void {
+        if (hasFocus) {
+            this.host.querySelector("h2")?.focus({ preventScroll: true });
+        }
         this.host.querySelector(".dock")?.scrollIntoView({ block: "nearest" });
     }
 
