@@ -9,7 +9,7 @@ const FILES: Record<PlaceKey, () => Promise<ForestFile>> = {
     ocean: () => import("../forests/ocean"),
     oldwood: () => import("../forests/oldwood"),
     jungle: () => import("../forests/jungle"),
-    mountain: lake,
+    mountain: () => import("../forests/mountain"),
     astra: lake
 };
 
