@@ -251,6 +251,42 @@ describe("GameSession", () => {
         });
     });
 
+    describe("a seat without a token", () => {
+        const refuse = () => FakeSocket.last.say(failed("reconnect_result", "user not found"));
+
+        /** Older servers give none, and need a moment to notice that the old connection is gone */
+        beforeEach(() => {
+            session.join("LAKE", "Me", 2);
+            FakeSocket.last.say(ok("join_room_result", { roomId: "LAKE", clientId: "me1" }));
+            FakeSocket.last.say(users(user("Me", { id: "me1" }), ben), status("waiting"));
+            cutConnection();
+            for (const asked of [1, 2, 3]) {
+                expect(FakeSocket.last.sentOf("reconnect")).toHaveLength(asked);
+                refuse();
+                jest.advanceTimersByTime(999);
+                expect(FakeSocket.last.sentOf("reconnect")).toHaveLength(asked);
+                jest.advanceTimersByTime(1);
+            }
+            expect(session.phase()).toBe("resuming");
+            expect(FakeSocket.last.sentOf("reconnect")).toHaveLength(4);
+        });
+
+        it("is kept when the server knows it again at the last try", () => {
+            FakeSocket.last.say(users(user("Me", { id: "me2" }), ben), status("waiting"));
+            FakeSocket.last.say(ok("reconnect_result", { roomId: "LAKE", clientId: "me2" }));
+            expect(session.myId()).toBe("me2");
+            expect(session.canSend()).toBe(true);
+        });
+
+        it("is lost after that", () => {
+            refuse();
+            jest.advanceTimersByTime(5000);
+            expect(FakeSocket.last.sentOf("reconnect")).toHaveLength(4);
+            expect(session.notice()).toContain("went out");
+            expect(session.seat()).toBeNull();
+        });
+    });
+
     it("starts with my own story when the others began another round while I was away", () => {
         const me = (hasStory: boolean) => users(user("Me", { id: "me1", hasStory }), ben);
         sitDown(status("started"), me(true), ok("story_update", story("Ben", 1)));
