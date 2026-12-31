@@ -1,0 +1,158 @@
+.invite {
+    width: min(100% - 1.5rem, 25rem);
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 1.9rem;
+    background: var(--paper);
+    color: var(--ink);
+    pointer-events: auto;
+    animation: lay-down 0.6s var(--spring) backwards;
+}
+
+/* A page put on the table */
+@keyframes lay-down {
+    from {
+        opacity: 0;
+        transform: translateY(2.5rem) rotate(-4deg);
+    }
+}
+
+.invite::backdrop {
+    background: rgba(8, 26, 34, 0.55);
+}
+
+.invite .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 1rem 1.15rem 1.15rem;
+}
+
+.invite h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    padding-bottom: 0.08em;
+    font-size: min(2.5rem, 10vw);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+}
+
+.invite .shut {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.invite :is(.code, .ways) {
+    grid-column: 1 / -1;
+}
+
+// Its empty border lies on the edge of the card. Keeps its size while the code loads
+.invite .code {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: min(100% + 2.3rem, 100dvh - 15.5rem);
+    min-width: 11rem;
+    aspect-ratio: 1;
+    margin: -0.6rem -1.15rem -0.9rem;
+    text-align: center;
+}
+
+.invite .code svg {
+    display: block;
+    width: 100%;
+    fill: var(--ink);
+    shape-rendering: crispEdges;
+}
+
+.invite .ways {
+    display: grid;
+    gap: 0.5rem;
+    text-align: center;
+}
+
+.invite p {
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.invite .circle {
+    display: inline-flex;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+}
+
+.invite .tok {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-left: -0.4rem;
+    border: 2px solid var(--paper);
+    font-size: 0.875rem;
+    animation: pop 0.7s var(--spring);
+}
+
+.invite .address {
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.invite .pair .btn {
+    flex: 1 1 0;
+    padding-inline: 0.6rem;
+    white-space: nowrap;
+}
+
+.invite .copy.done {
+    background: var(--ember);
+    color: var(--ink);
+}
+
+.invite .copy .new {
+    animation: pop 0.5s var(--spring);
+}
+
+/* A phone on its side: the code on the left, everything else on the right */
+@media (max-height: 31rem) and (orientation: landscape) {
+    .invite {
+        width: min(100% - 1.5rem, 42rem);
+    }
+
+    .invite .card {
+        grid-template: "code title shut" auto "code ways ways" 1fr / auto minmax(0, 1fr) auto;
+        padding: 0.75rem;
+    }
+
+    .invite h2 {
+        grid-area: title;
+        font-size: 2rem;
+    }
+
+    .invite .shut {
+        grid-area: shut;
+    }
+
+    .invite .code {
+        grid-area: code;
+        width: calc(100dvh - 1rem);
+        margin: -0.75rem 0 -0.75rem -0.75rem;
+    }
+
+    .invite .ways {
+        grid-area: ways;
+        align-self: center;
+    }
+}

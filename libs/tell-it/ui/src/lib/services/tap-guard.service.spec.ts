@@ -45,4 +45,15 @@ describe("TapGuard", () => {
         tap("go");
         expect(pressed).toHaveBeenCalledWith("go");
     });
+
+    it("does not close a new dialog with the second tap", () => {
+        document.getElementById("app")?.insertAdjacentHTML("beforeend", `<dialog id="invite"></dialog>`);
+        document.getElementById("invite")?.addEventListener("click", () => pressed("invite"));
+        guard.dialogAppeared();
+        tap("invite");
+        expect(pressed).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(400);
+        tap("invite");
+        expect(pressed).toHaveBeenCalledWith("invite");
+    });
 });

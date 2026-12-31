@@ -14,6 +14,7 @@
                     "base": "dist/apps/tell-it"
                 },
                 "index": "apps/tell-it/src/index.html",
+                "deployUrl": "/",
                 "polyfills": [],
                 "tsConfig": "apps/tell-it/tsconfig.app.json",
                 "inlineStyleLanguage": "scss",
