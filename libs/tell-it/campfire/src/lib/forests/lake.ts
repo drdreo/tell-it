@@ -1882,8 +1882,7 @@ export const createForest: CreateForest = kit => {
 
     let milkyWay: string[] = [];
 
-    const brightStars: Point[] = [];
-    // for the water, which keeps them
+    const brightStars: Point[] = []; // for the water, which keeps them
     function starArt() {
         const r = seededRandom(1234);
         const g = () => (r() + r() + r() - 1.5) / 1.5;
@@ -2114,8 +2113,7 @@ export const createForest: CreateForest = kit => {
     }
 
     /* ---------- far land ---------- */
-    const ridges: Record<number, Point[]> = {};
-    // the far shore, the water line of the island, its place
+    const ridges: Record<number, Point[]> = {}; // the far shore, the water line of the island, its place
     function hills(k: number) {
         const r = seededRandom(77 + k);
         const keep = (p: Point[]) => p.filter(q => Math.abs(q[0] - 1000) < halfWidth + 90);
