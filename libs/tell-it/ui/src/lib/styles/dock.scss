@@ -1,0 +1,100 @@
+.dock {
+    padding: 1.1rem 1.15rem 1.15rem;
+    border-radius: 1.9rem;
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+}
+
+.dock .pair .main {
+    font-size: 1.1875rem;
+    min-height: 3.5rem;
+}
+
+.dock .pair .go {
+    display: none;
+}
+
+body:has(.dock) .me .tag {
+    opacity: 0;
+}
+
+.places {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.places .btn {
+    min-height: 3rem;
+    padding: 0.3rem 0.25rem;
+    border-radius: 1.2rem;
+    font-size: 1rem;
+    line-height: 1.05;
+}
+
+.dock:has(.places) {
+    padding: 0.9rem;
+    gap: 0.6rem;
+}
+
+body:has(.places) .bar {
+    display: none;
+}
+
+.dock .places .btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--cream);
+}
+
+.dock ol {
+    display: grid;
+    gap: 0.5rem;
+    counter-reset: n;
+}
+
+.dock li {
+    counter-increment: n;
+    display: flex;
+    gap: 0.7rem;
+    line-height: 1.3;
+}
+
+.dock li::before {
+    content: counter(n);
+    font: 800 1.375rem/1.1 var(--fun);
+}
+
+.roomname {
+    font-size: min(4rem, 14.5cqw);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+}
+
+.names {
+    list-style: none;
+    display: none;
+}
+
+.names.many {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    /* The next row peeks out, so that one sees that there are more */
+    max-height: min(7.2rem, 15svh);
+    overflow-y: auto;
+}
+
+.names.many li {
+    padding: 0.05rem 0.55rem 0.15rem;
+    border-radius: 1rem;
+    background: var(--night);
+}
+
+.names.many span {
+    display: none;
+}

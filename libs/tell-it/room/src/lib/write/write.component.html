@@ -1,0 +1,58 @@
+<div class="screen write" tellItScreen>
+    <button type="button" class="btn back" (click)="view.goToFire()">
+        <tell-it-icon name="left" />
+        <span>Fire</span>
+    </button>
+    <div class="campslot" tellItCampSlot="friends" data-fit="friends"></div>
+    <p class="mates">{{ mates() }}</p>
+    <div class="sheet">
+        <tell-it-connection-note hint="Keep writing, your line is safe." />
+        @if (voteNote(); as note) {
+            <div class="note">
+                <span
+                    ><b>{{ note.text }}</b></span
+                >
+                <button type="button" class="btn" (click)="view.goToFire()">
+                    <span>{{ note.button }}</span>
+                </button>
+            </div>
+        }
+        <tell-it-paper-head />
+        <div>
+            <label for="text">{{ isOpening ? "Your first line" : "And then?" }}</label>
+            <textarea
+                #box
+                id="text"
+                rows="2"
+                enterkeyhint="enter"
+                aria-describedby="textError"
+                [value]="text()"
+                (input)="type(box.value)"
+                (focus)="startTyping()"
+                (blur)="stopTyping()"></textarea>
+            <p class="err" id="textError" role="alert">{{ error() }}</p>
+        </div>
+        <div class="send">
+            @if (view.session.canSend()) {
+                <button type="button" class="btn main" (click)="send()">
+                    <span>Pass to {{ view.next()?.name }}</span>
+                    <tell-it-icon name="go" />
+                </button>
+            } @else {
+                <button type="button" class="btn main" aria-disabled="true" (click)="send()">
+                    Waiting for connection
+                </button>
+            }
+        </div>
+        @if (olderText() && isEmpty()) {
+            <div class="kept">
+                <p><b>You were writing:</b> {{ olderText() }}</p>
+                <button type="button" class="btn" (click)="useOlderText()"><span>Use it</span></button>
+            </div>
+        } @else if (canGetIdea()) {
+            <button type="button" class="btn wide" (click)="giveIdea()">
+                <span>{{ hadIdea() ? "Another spark" : "Need a spark?" }}</span>
+            </button>
+        }
+    </div>
+</div>

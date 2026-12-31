@@ -1,0 +1,37 @@
+<div class="screen tell" tellItScreen>
+    <tell-it-connection-note />
+    <div class="head">
+        @if (amount()) {
+            <h1 tabindex="-1">{{ title() }}. <br />Never heard before.</h1>
+            <p>Take turns and read them out loud.</p>
+        } @else {
+            <h1 tabindex="-1">No story this time</h1>
+            <p>Nobody passed on a line.</p>
+        }
+    </div>
+    <div
+        class="lanterns"
+        [class.side]="isOnOneSide()"
+        [class.two]="hasTwoColumns()"
+        [class.left]="side() === 'left'"
+        [class.right]="side() === 'right'">
+        @for (lantern of lanterns(); track $index) {
+            <button type="button" class="lantern" [style.--i]="$index" (click)="view.turnTo($index + 1)">
+                <tell-it-lantern [look]="lantern.look" [letter]="lantern.letter" />
+                <span>{{ lantern.owner }}</span>
+            </button>
+        }
+    </div>
+    @if (view.lost()) {
+        <div class="dock">
+            <p><b>Too late for this line:</b> {{ view.lost() }}</p>
+        </div>
+    }
+    <div class="campslot low" tellItCampSlot="low" data-fit="low"></div>
+    <div class="bar">
+        <button type="button" class="btn main" (click)="view.turnTo(1)">
+            <span>{{ amount() ? "Open the first" : "Go on" }}</span>
+            <tell-it-icon name="go" />
+        </button>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+<div class="screen home" tellItScreen>
+    <div class="head">
+        <h1 tabindex="-1">Which fire?</h1>
+        @if (isListKnown() && !fires().length) {
+            <p>No fire is burning yet.</p>
+        }
+    </div>
+    <div class="campslot" tellItCampSlot="bare" data-fit="bare"></div>
+    <div class="fires">
+        @for (fire of fires(); track fire.name) {
+            <button type="button" (click)="pick(fire.name)">
+                <tell-it-flame class="contents" />
+                <span
+                    >{{ fire.name }}<small>{{ fire.about }}</small></span
+                >
+            </button>
+        }
+    </div>
+    <form class="form" novalidate (submit)="submit($event, roomField.value)">
+        @if (notice()) {
+            <p class="note" role="alert">
+                <span>{{ notice() }}</span>
+            </p>
+        }
+        <tell-it-connection-note title="No connection yet." hint="We keep trying." />
+        <div class="field">
+            <label for="room">{{ fires().length ? "Or type its name" : "Name of the fire" }}</label>
+            <input
+                #roomField
+                id="room"
+                maxlength="20"
+                autocapitalize="characters"
+                autocomplete="off"
+                spellcheck="false"
+                enterkeyhint="go"
+                aria-describedby="roomError"
+                [attr.aria-invalid]="roomError() ? true : null"
+                (input)="roomError.set('')" />
+            <p class="err" id="roomError" role="alert">{{ roomError() }}</p>
+        </div>
+        <button class="btn main" [attr.aria-disabled]="isJoining() || null">
+            <span>{{ isJoining() ? "One moment…" : "Sit down" }}</span>
+            <tell-it-icon name="go" />
+        </button>
+        <button type="button" class="btn wide" (click)="back.emit()">
+            <tell-it-icon name="left" />
+            <span>Back</span>
+        </button>
+    </form>
+</div>

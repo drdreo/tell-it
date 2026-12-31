@@ -1,0 +1,102 @@
+#app {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+}
+
+#app :is(button, input, textarea, .sheet, .page, .dock) {
+    pointer-events: auto;
+}
+
+.screen {
+    width: 100%;
+    max-width: 34rem;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 1rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    container-type: inline-size;
+}
+
+.screen > :is(.head, .bar, .nav, .form, .fires, .dock) {
+    animation: rise-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+.screen > .bar,
+.screen > .nav {
+    animation-delay: 0.12s;
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+}
+
+.campslot {
+    flex: 1 1 auto;
+    min-height: 15rem;
+}
+
+.screen:has(.dock) .campslot {
+    min-height: 12.5rem;
+}
+
+.campslot.low {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 9rem;
+    min-height: 0;
+    pointer-events: none;
+}
+
+h1 {
+    font: 800 2.125rem/1.02 var(--fun);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+h2 {
+    font: 800 1.5rem/1.1 var(--fun);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+h1:focus,
+h2:focus {
+    outline: none;
+}
+
+.head {
+    display: grid;
+    gap: 0.35rem;
+    text-align: center;
+    justify-items: center;
+}
+
+.head,
+.tellhead {
+    text-shadow: 0 1px 12px rgba(8, 30, 43, 0.55);
+}
+
+.head p {
+    text-wrap: balance;
+    line-height: 1.3;
+}
+
+.head b {
+    color: var(--ember);
+}
+
+.head p {
+    padding: 0.2rem 0.85rem 0.28rem;
+    border-radius: 1rem;
+    background: rgba(11, 34, 44, 0.78);
+    text-shadow: none;
+}

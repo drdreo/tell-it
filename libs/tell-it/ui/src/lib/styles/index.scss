@@ -1,3 +1,10 @@
-@forward "./variables";
-@forward "./utils";
-@forward "./elements";
+// The order matters: later files adapt the earlier ones to small screens
+@use "./base";
+@use "./screen";
+@use "./controls";
+@use "./home";
+@use "./paper";
+@use "./dock";
+@use "./stories";
+@use "./keyboard";
+@use "./sizes";

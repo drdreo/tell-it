@@ -1,0 +1,313 @@
+.lanterns {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 0.6rem 0.6rem;
+    padding: 0 0 7.5rem;
+}
+
+.lantern {
+    width: 8.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: center;
+    font: 800 1.125rem/1.1 var(--fun);
+    border-radius: 1.5rem;
+    animation: lift 1.9s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+    animation-delay: calc(var(--i) * 0.28s + 0.2s);
+}
+
+.lantern:nth-child(even) {
+    margin-top: 1.6rem;
+}
+
+@keyframes lift {
+    from {
+        transform: translateY(62vh) scale(0.12);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 1;
+    }
+}
+
+.lantern span {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
+    padding: 0.2rem 0.7rem 0.3rem;
+    border-radius: 1rem;
+    background: var(--night);
+}
+
+.lantern svg {
+    display: block;
+    width: min(5.4rem, 13vh);
+    height: min(6.6rem, 15.8vh);
+    margin: 0 auto 0.15rem;
+    animation: bob 5s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -1.4s);
+    transition: transform 0.5s var(--spring);
+}
+
+.lantern:active {
+    transform: scale(0.93);
+}
+
+@keyframes bob {
+    from {
+        transform: translateY(-0.35rem) rotate(-2deg);
+    }
+
+    to {
+        transform: translateY(0.45rem) rotate(2.5deg);
+    }
+}
+
+.page {
+    padding: 1.15rem 1.15rem 1.3rem;
+    border-radius: 1.9rem;
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    gap: 1.15rem;
+    animation: page-in 0.7s var(--spring);
+}
+
+@keyframes page-in {
+    from {
+        transform: translateY(3rem) scale(0.94);
+        opacity: 0;
+    }
+}
+
+.page li,
+.fin {
+    scroll-margin: 6rem 0 7.5rem;
+}
+
+.page .told {
+    animation: none;
+    font-weight: 500;
+    line-height: 1.36;
+}
+
+.page .last .told {
+    font-weight: 700;
+}
+
+.page li.fresh .told {
+    animation: unveil 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+.fin {
+    font: 800 3.25rem/0.9 var(--fun);
+    letter-spacing: -0.05em;
+    animation: unveil 0.7s 0.35s backwards;
+}
+
+.tellhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.4rem 0.8rem;
+}
+
+.tellhead p {
+    font: 700 1.125rem/1.2 var(--fun);
+}
+
+.tell .bar {
+    position: sticky;
+    bottom: 0;
+    margin: auto -1rem -1rem;
+    padding: 0.9rem 1rem 1rem;
+}
+
+.tell .bar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: linear-gradient(rgba(11, 34, 44, 0), rgba(11, 34, 44, 0.88) 40%);
+}
+
+.tell .page {
+    margin-bottom: 0.5rem;
+}
+
+/* Up to eight lanterns rise on one side, so that the forest can show its best on the other */
+.lanterns.side {
+    --rows: 4;
+    --used: 20.2rem;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0 0 5.5rem;
+}
+
+.lanterns.side .lantern {
+    width: 9.2rem;
+    margin: 0;
+}
+
+.lanterns.left .lantern {
+    text-align: left;
+}
+
+.lanterns.left .lantern svg {
+    margin-left: 1.3rem;
+}
+
+.lanterns.right .lantern {
+    text-align: right;
+}
+
+.lanterns.right .lantern svg {
+    margin-right: 1.3rem;
+}
+
+.lanterns.two .lantern {
+    text-align: center;
+}
+
+.lanterns.two .lantern svg {
+    margin-inline: auto;
+}
+
+.lanterns.side .lantern svg {
+    height: clamp(2.2rem, calc((100svh - var(--used)) / var(--rows) - 2.2rem), 6.4rem);
+    width: auto;
+    max-width: 100%;
+}
+
+.lanterns.left {
+    align-items: flex-start;
+}
+
+.lanterns.right {
+    align-items: flex-end;
+}
+
+.lanterns.left .lantern:nth-child(even) {
+    margin-left: 1.3rem;
+}
+
+.lanterns.right .lantern:nth-child(even) {
+    margin-right: 1.3rem;
+}
+
+.lanterns.two {
+    display: grid;
+    grid-template-columns: repeat(2, 7.2rem);
+    align-content: center;
+}
+
+.lanterns.two .lantern {
+    width: 7.2rem;
+    font-size: 0.9375rem;
+}
+
+.lanterns.two .lantern span {
+    padding-inline: 0.45rem;
+}
+
+.lanterns.two.left {
+    justify-content: start;
+}
+
+.lanterns.two.right {
+    justify-content: end;
+}
+
+.lanterns.two .lantern:nth-child(even) {
+    margin: 1rem 0 0;
+}
+
+@media (max-height: 44rem) {
+    .lanterns.side {
+        --used: 13.6rem;
+        padding-bottom: 0.4rem;
+    }
+
+    .lanterns.side:not(.two) .lantern {
+        font-size: 1rem;
+    }
+
+    .lanterns.two {
+        --used: 16rem;
+    }
+}
+
+@media (max-height: 31rem) and (orientation: landscape) {
+    .lanterns.side {
+        --rows: 2;
+        display: grid;
+        grid-template-columns: repeat(2, 7.2rem);
+        align-content: center;
+        gap: 0.1rem 0.2rem;
+    }
+
+    .lanterns.side .lantern {
+        width: 7.2rem;
+        margin: 0 !important;
+        font-size: 0.9375rem;
+        line-height: 1;
+    }
+
+    .lanterns.side .lantern svg {
+        height: 2.3rem;
+        margin-bottom: 0;
+    }
+
+    .lanterns.side .lantern span {
+        padding: 0.15rem 0.6rem 0.2rem;
+    }
+
+    .tell .head {
+        gap: 0.15rem;
+    }
+
+    .tell .head h1 {
+        font-size: 1.5rem;
+    }
+
+    .tell .head h1 br {
+        display: none;
+    }
+
+    .lanterns.left {
+        justify-content: start;
+    }
+
+    .lanterns.right {
+        justify-content: end;
+    }
+
+    .lanterns.two {
+        grid-template-columns: repeat(4, 6.2rem);
+    }
+
+    .lanterns.two .lantern {
+        width: 6.2rem;
+        font-size: 0.875rem;
+    }
+
+    .lanterns.two .lantern span {
+        padding-inline: 0.4rem;
+    }
+
+    .screen.tell:has(.lanterns.side) {
+        max-width: 46rem;
+    }
+}

@@ -1,0 +1,144 @@
+.logo {
+    font-size: clamp(4.5rem, 25cqw, 7.5rem);
+    line-height: 0.84;
+    letter-spacing: -0.035em;
+}
+
+.logo i {
+    font-style: normal;
+    color: var(--ember);
+}
+
+.home .campslot {
+    min-height: 8.5rem;
+}
+
+.form {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.picker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4rem;
+}
+
+.picker button {
+    position: relative;
+    height: 3.9rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    background: var(--pine);
+    overflow: hidden;
+    transition: transform 0.5s var(--spring);
+}
+
+.picker button:active {
+    transform: scale(0.9);
+}
+
+.picker .fig {
+    position: absolute;
+    left: 50%;
+    top: 0.4rem;
+    width: 4.1rem;
+    height: 4.9rem;
+    margin-left: -2.05rem;
+    transition: transform 0.6s var(--spring);
+}
+
+.picker :is(text, .lean) {
+    animation: none;
+}
+
+.picker text {
+    display: none;
+}
+
+.picker [aria-checked="true"] {
+    background: var(--cream);
+    box-shadow: 0 0 0 3px var(--ember);
+}
+
+.picker [aria-checked="true"] .fig {
+    transform: scale(1.12);
+}
+
+.field {
+    position: relative;
+}
+
+.field label {
+    position: absolute;
+    left: 1.35rem;
+    top: 0.42rem;
+    color: #4c5a5f;
+    font: 600 1rem/1.2 var(--text);
+    pointer-events: none;
+}
+
+input {
+    display: block;
+    width: 100%;
+    min-height: 4rem;
+    padding: 1.5rem 1.3rem 0.3rem;
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 1.375rem/1.3 var(--fun);
+}
+
+.err {
+    width: fit-content;
+    margin-top: 0.4rem;
+    padding: 0.3rem 0.8rem 0.35rem;
+    border-radius: 1rem;
+    background: #ffd8c9;
+    color: #5c150b;
+    font-weight: 700;
+}
+
+.err:empty {
+    display: none;
+}
+
+.fires {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.fires button {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 5rem;
+    padding: 0.7rem 1.2rem;
+    border: 0;
+    border-radius: 1.7rem;
+    background: var(--pine);
+    text-align: left;
+    font: 800 1.625rem/1.05 var(--fun);
+    letter-spacing: -0.02em;
+    transition: transform 0.5s var(--spring);
+}
+
+.fires button:active {
+    transform: scale(0.96);
+}
+
+.fires small {
+    display: block;
+    margin-top: 0.2rem;
+    font: 500 1.0625rem/1.2 var(--text);
+    letter-spacing: 0;
+    color: #ffd596;
+}
+
+.fires svg {
+    width: 2.2rem;
+    height: 2.7rem;
+    flex: none;
+}

@@ -18,7 +18,7 @@
                 "tsConfig": "apps/tell-it/tsconfig.app.json",
                 "inlineStyleLanguage": "scss",
                 "assets": ["apps/tell-it/src/favicon.ico", "apps/tell-it/src/favicon", "apps/tell-it/src/assets"],
-                "styles": ["apps/tell-it/src/styles.scss", "libs/tell-it/ui/src/lib/styles/variables.scss"],
+                "styles": ["apps/tell-it/src/styles.scss", "libs/tell-it/campfire/src/lib/campfire.css"],
                 "scripts": [],
                 "browser": "apps/tell-it/src/main.ts"
             },
@@ -73,9 +73,10 @@
             }
         },
         "test": {
-            "executor": "@angular/build:unit-test",
+            "executor": "@nx/jest:jest",
+            "outputs": ["{workspaceRoot}/coverage/apps/tell-it"],
             "options": {
-                "browsers": ["chromium"]
+                "jestConfig": "apps/tell-it/jest.config.ts"
             }
         }
     }

@@ -1,0 +1,71 @@
+// Very little height: the keyboard is open, or the phone is tiny. Only the paper stays
+.tight .write :is(.campslot, .mates, .hiddenlines) {
+    display: none;
+}
+
+.tight .sheet {
+    border-radius: 0;
+    padding-top: 0.6rem;
+    gap: 0.5rem;
+    animation: none;
+}
+
+.tight .whoby .tok {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+}
+
+.tight .whoby h1 {
+    font-size: 1.3125rem;
+}
+
+.tight .told {
+    font-size: 1.5rem;
+    line-height: 1.24;
+}
+
+.tight textarea {
+    min-height: 5rem;
+    font-size: 1.4375rem;
+    line-height: 1.3;
+    padding-block: 0.45rem;
+}
+
+.tight .write .btn.main {
+    min-height: 3.5rem;
+}
+
+.tight .write label {
+    margin-bottom: 0.25rem;
+}
+
+.tight .write .whoby p {
+    display: none;
+}
+
+// The way to the fire is a small arrow in the corner of the paper. Without it, tiny phones could not vote or leave
+.tight .write .back {
+    top: 0.45rem;
+    left: auto;
+    right: max(0.8rem, calc(50% - 16.2rem));
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+}
+
+.tight .write .back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.tight .whoby {
+    padding-right: 3rem;
+}
+
+.tight .write .note {
+    margin-right: 3rem;
+}

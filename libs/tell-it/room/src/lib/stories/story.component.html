@@ -1,0 +1,45 @@
+<div class="screen tell" tellItScreen>
+    <tell-it-connection-note />
+    <div class="tellhead">
+        <div>
+            <p>{{ page }} of {{ amount }}</p>
+            <h1 tabindex="-1">{{ title }}</h1>
+        </div>
+        <button type="button" class="btn" (click)="listen()">
+            <tell-it-icon [name]="isSpeaking() ? 'stop' : 'voice'" />
+            <span>{{ isSpeaking() ? "Stop" : "Listen" }}</span>
+        </button>
+    </div>
+    <div class="page">
+        <ol class="contents" aria-live="polite">
+            @for (line of lines; track $index) {
+                <li [class.fresh]="$index === fresh()" [class.last]="$index === step() - 1">
+                    @if ($index < step()) {
+                        <p class="told">{{ line }}</p>
+                    } @else {
+                        <tell-it-word-bars [rows]="bars[$index]" />
+                    }
+                </li>
+            }
+        </ol>
+        @if (isOver()) {
+            <p class="fin">The end.</p>
+        }
+        @if (canSave()) {
+            <button type="button" class="btn" (click)="save()"><span>Save the audio</span></button>
+        }
+    </div>
+    <div class="campslot low" tellItCampSlot="low" data-fit="low"></div>
+    <div class="bar">
+        <div class="pair">
+            <button type="button" class="btn" (click)="goBack()">
+                <tell-it-icon name="left" />
+                <span>Back</span>
+            </button>
+            <button type="button" class="btn main" (click)="goOn()">
+                <span>{{ nextWords() }}</span>
+                <tell-it-icon name="go" />
+            </button>
+        </div>
+    </div>
+</div>

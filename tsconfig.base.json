@@ -15,6 +15,7 @@
         "skipDefaultLibCheck": true,
         "baseUrl": ".",
         "paths": {
+            "@tell-it/campfire": ["libs/tell-it/campfire/src/index.ts"],
             "@tell-it/data-access": ["libs/tell-it/data-access/src/index.ts"],
             "@tell-it/domain": ["libs/shared/domain/src/index.ts"],
             "@tell-it/domain/*": ["libs/shared/domain/src/lib/*"],
