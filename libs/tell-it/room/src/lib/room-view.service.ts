@@ -24,6 +24,7 @@ export type DockName = "" | "place" | "help" | "leave" | "ask";
 
 /** What the server does not know: where in the game I am looking */
 interface Position {
+    room: string;
     status: GameStatus | null;
     /** While writing: at the paper or at the fire */
     isAtPaper: boolean;
@@ -37,7 +38,7 @@ interface Position {
     lost: string;
 }
 
-const START: Position = { status: null, isAtPaper: true, page: 0, step: 1, seen: "", lost: "" };
+const START: Position = { room: "", status: null, isAtPaper: true, page: 0, step: 1, seen: "", lost: "" };
 const POSITION = "tell-it-position";
 
 /** Everything the screens of a room share */
@@ -182,10 +183,11 @@ export class RoomView implements OnDestroy {
 
     /** A new phase of the game begins at its first screen */
     private follow(status: GameStatus | null): void {
-        if (status === this.position().status) {
+        const room = this.roomName();
+        if (status === this.position().status && room === this.position().room) {
             return;
         }
-        this.position.set({ ...START, status, lost: status === GameStatus.Ended ? this.collectLostLine() : "" });
+        this.position.set({ ...START, room, status, lost: status === GameStatus.Ended ? this.collectLostLine() : "" });
     }
 
     private collectLostLine(): string {
