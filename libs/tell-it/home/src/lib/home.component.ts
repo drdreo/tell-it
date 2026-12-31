@@ -37,8 +37,8 @@ export class HomeComponent {
     private readonly stage = inject(CampfireService);
     protected readonly session = inject(GameSession);
 
-    /** From the address */
-    readonly roomName = input("");
+    /** From the address. The router gives undefined where there is none */
+    readonly roomName = input("", { transform: (name?: string) => name ?? "" });
 
     protected readonly isPicking = signal(false);
     protected readonly name = signal(this.profile.name());

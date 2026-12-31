@@ -167,7 +167,8 @@ export class GameSession {
     private askToJoin(): void {
         const wish = this.wish;
         const rooms = this.rooms();
-        if (!wish || this.held || (wish.room === null && !rooms)) {
+        const isAsked = this.held || this.seat();
+        if (!wish || isAsked || (wish.room === null && !rooms)) {
             return;
         }
         const taken = (rooms ?? []).map(({ roomId }) => roomId);

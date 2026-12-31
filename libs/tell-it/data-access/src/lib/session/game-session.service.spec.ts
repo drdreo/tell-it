@@ -91,6 +91,14 @@ describe("GameSession", () => {
         expect(FakeSocket.last.sentOf("join_room")).toHaveLength(1);
     });
 
+    it("asks only once, also when the room list changes before the state is complete", () => {
+        sitDown();
+        FakeSocket.last.say(ok("room_list_update", [{ roomId: "LAKE", playerCount: 2, started: false }]));
+        FakeSocket.last.say(status("waiting"));
+        expect(FakeSocket.last.sentOf("join_room")).toHaveLength(1);
+        expect(session.canSend()).toBe(true);
+    });
+
     it("tells kindly that a room is full and does not stay in it", () => {
         session.join("LAKE", "Me", 2);
         FakeSocket.last.say(failed("error", "Game is full"));

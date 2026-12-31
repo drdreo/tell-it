@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from "@angular/core";
 import { CampSlotDirective } from "@tell-it/campfire";
 import { Announcer, ConnectionNoteComponent, IconComponent, ScreenDirective } from "@tell-it/ui";
 import { inviteLink } from "@tell-it/utils";
@@ -34,6 +34,14 @@ export class LobbyComponent {
             ? `${count} at the fire. Start when you like.`
             : `${this.view.host()?.name} starts the round.`;
     });
+
+    constructor() {
+        // It worked when somebody comes, then the count is more interesting
+        effect(() => {
+            this.view.votesNeeded();
+            this.invitation.set("");
+        });
+    }
 
     protected async invite(): Promise<void> {
         const result = await invite(this.view.roomName(), this.link());
