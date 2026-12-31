@@ -1,0 +1,18 @@
+{
+    "name": "tell-it-campfire",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "projectType": "library",
+    "sourceRoot": "libs/tell-it/campfire/src",
+    "prefix": "tell-it",
+    "tags": ["scope:client feature:campfire"],
+    "targets": {
+        "test": {
+            "executor": "@nx/jest:jest",
+            "outputs": ["{workspaceRoot}/coverage/libs/tell-it/campfire"],
+            "options": {
+                "jestConfig": "libs/tell-it/campfire/jest.config.ts",
+                "tsConfig": "libs/tell-it/campfire/tsconfig.spec.json"
+            }
+        }
+    }
+}

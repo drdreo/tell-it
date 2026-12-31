@@ -59,7 +59,8 @@ export type WebSocketSuccessEvent =
     | FinishVoteUpdateEvent
     | RestartVoteUpdateEvent
     | FinalStoriesEvent
-    | UserKickedEvent;
+    | UserKickedEvent
+    | PlaceUpdateEvent;
 
 export type WebSocketErrorEvent =
     | ErrorEvent
@@ -82,7 +83,8 @@ export type WebSocketAction =
     | VoteRestartAction
     | VoteKickAction
     | RequestStoriesAction
-    | RequestUpdateAction;
+    | RequestUpdateAction
+    | SetPlaceAction;
 
 /**
  * Success Events
@@ -192,6 +194,15 @@ export type UserKickedEvent = {
     };
 };
 
+/** The forest of the whole room. Empty: nobody chose one, the room name decides */
+export type PlaceUpdateEvent = {
+    type: "place_update";
+    success: true;
+    data: {
+        place: string;
+    };
+};
+
 /**
  * Error Events
  */
@@ -240,6 +251,7 @@ export type JoinRoomAction = {
             minUsers?: number;
             maxUsers?: number;
             afkDelay?: number;
+            look?: number;
         };
     };
 };
@@ -302,4 +314,12 @@ export type RequestStoriesAction = {
 
 export type RequestUpdateAction = {
     type: "request_update";
+};
+
+/** Only before the round starts */
+export type SetPlaceAction = {
+    type: "set_place";
+    data: {
+        place: string;
+    };
 };

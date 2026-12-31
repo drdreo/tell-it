@@ -11,7 +11,10 @@ export type StoryStats = {
 };
 
 export type StoryData = {
+    /** While playing: only the latest line. In the final stories: all lines joined */
     text: string;
+    /** Only in the final stories: every line on its own. Who wrote a line is never sent */
+    lines?: string[];
     author: string;
     stats: StoryStats;
 };
@@ -23,6 +26,10 @@ export type UserOverview = {
     afk: boolean;
     kickVotes: string[];
     queuedStories: number;
+    /** Which of the drawn people they picked. -1: they did not pick one */
+    look?: number;
+    /** They passed on the first line of their own story */
+    hasStory?: boolean;
 };
 
 export type RoomConfig = {
@@ -31,4 +38,5 @@ export type RoomConfig = {
     minUsers?: number;
     maxUsers?: number;
     afkDelay?: number;
+    look?: number;
 };
