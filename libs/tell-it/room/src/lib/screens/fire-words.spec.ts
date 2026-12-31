@@ -20,8 +20,9 @@ describe("fireWords", () => {
         [{ writers: ["Ben"] }, "Ben is writing", ""],
         [{ writers: ["Ben", "Cleo"] }, "Ben and Cleo are writing", ""],
         [{ writers: ["Ben", "Cleo", "Dan"] }, "Everyone is writing", ""],
-        [{ writers: ["Ben"], away: ["Dan"] }, "Ben is writing", "Dan lost the connection. Stories wait there."],
-        [{ away: ["Dan"] }, "Dan lost the connection", "You can wait, or finish and read."],
+        [{ writers: ["Ben"], away: ["Dan"] }, "Ben is writing", "Dan is away. The stories go on."],
+        [{ writers: ["Ben"], away: ["Dan", "Eva"] }, "Ben is writing", "Dan and Eva are away. The stories go on."],
+        [{ away: ["Dan"] }, "Dan is away", "You can wait, or finish and read."],
         [{}, "A story is on its way", ""]
     ])("%j", (change, title, hint) => {
         expect(fireWords({ ...quiet, ...change })).toEqual({ title, hint });

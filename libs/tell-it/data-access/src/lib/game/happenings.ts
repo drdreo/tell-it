@@ -1,5 +1,5 @@
 import { GameStatus } from "@tell-it/domain";
-import { Player, RoomState, sameSeat } from "./room-state";
+import { passedLine, Player, RoomState, sameSeat } from "./room-state";
 
 /** What changed between two states, as things one can tell or show */
 export type Happening =
@@ -33,9 +33,10 @@ function aboutPlayers(before: RoomState, after: RoomState, myId: string): Happen
 
 function aboutTheRound(before: RoomState, after: RoomState, myId: string): Happening[] {
     const happenings: Happening[] = [];
-    const line = passedLine(before, after);
+    const line = passedLine(before.players, after.players);
     if (line) {
-        happenings.push(line);
+        const giver = after.players[line.giver];
+        happenings.push({ kind: "line", giver, receiver: after.players[line.receiver], opening: line.opening });
     }
     if (after.story && !before.story) {
         happenings.push({ kind: "storyArrived" });
@@ -47,23 +48,4 @@ function aboutTheRound(before: RoomState, after: RoomState, myId: string): Happe
         happenings.push({ kind: "wantsToRead", player: asker });
     }
     return happenings;
-}
-
-function passedLine(before: RoomState, after: RoomState): Happening | null {
-    const changes = after.players.map((player, seat) => {
-        const known = sameSeat(before.players, player, seat);
-        return known ? player.queuedStories - known.queuedStories : 0;
-    });
-    const receiver = changes.findIndex(change => change > 0);
-    if (receiver < 0) {
-        return null;
-    }
-    const giver = changes.findIndex(change => change < 0);
-    const previous = (receiver - 1 + after.players.length) % after.players.length;
-    return {
-        kind: "line",
-        giver: after.players[giver < 0 ? previous : giver],
-        receiver: after.players[receiver],
-        opening: giver < 0
-    };
 }

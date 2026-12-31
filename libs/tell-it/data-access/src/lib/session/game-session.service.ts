@@ -73,6 +73,8 @@ export class GameSession {
     readonly synced$ = new Subject<void>();
     /** The server did not take my line */
     readonly lineRefused$ = new Subject<void>();
+    /** Not enough people are here to start */
+    readonly startRefused$ = new Subject<void>();
 
     private wish: JoinWish | null = null;
     /** Messages about a room that come before the server tells which seat is mine */
@@ -240,6 +242,9 @@ export class GameSession {
             case "submit_text":
                 this.drafts.takeBack();
                 this.lineRefused$.next();
+                break;
+            case "start":
+                this.startRefused$.next();
                 break;
             case "error":
                 // It comes before the join_room_result, which reports a success although there is no chair

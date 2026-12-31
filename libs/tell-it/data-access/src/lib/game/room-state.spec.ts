@@ -19,6 +19,18 @@ describe("room state", () => {
         expect(room.state.lines).toBe(0);
     });
 
+    it("keeps stories with their author when the id changes", () => {
+        const byBen = { ...story("Ben", 1), authorId: "ben" };
+        const room = new TestRoom().users(user("Me"), user("Ben")).status("started").story(byBen).stories(byBen);
+        room.users(user("Me"), user("Ben", { id: "ben2" }));
+        expect(room.state.story?.authorId).toBe("ben2");
+        expect(room.state.stories?.[0].authorId).toBe("ben2");
+        room.users(user("Me"));
+        expect(room.state.stories?.[0].authorId).toBe("ben2");
+        room.stories(story("Ben", 1)).users(user("Me"), user("Newcomer"));
+        expect(room.state.stories?.[0].authorId).toBeUndefined();
+    });
+
     it("starts from zero in every round", () => {
         const room = new TestRoom()
             .users(user("Me"), user("Ben"))

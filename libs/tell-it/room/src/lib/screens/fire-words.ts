@@ -8,7 +8,7 @@ export interface FireSituation {
     /** Stories that wait for me, with the one in front of me */
     waiting: number;
     writers: string[];
-    /** Who lost the connection */
+    /** Who left or lost the connection */
     away: string[];
     friends: number;
 }
@@ -27,10 +27,10 @@ export function fireWords(now: FireSituation): FireWords {
         return storyHere(now);
     }
     if (now.writers.length > 0) {
-        return { title: writingTitle(now), hint: now.away.length ? awayHint(now.away) : "" };
+        return { title: writingTitle(now), hint: now.away.length ? `${whoIsAway(now.away)}. The stories go on.` : "" };
     }
     if (now.away.length > 0) {
-        return { title: `${listNames(now.away)} lost the connection`, hint: "You can wait, or finish and read." };
+        return { title: whoIsAway(now.away), hint: "You can wait, or finish and read." };
     }
     return { title: "A story is on its way", hint: "" };
 }
@@ -64,8 +64,8 @@ function writingTitle({ writers, friends }: FireSituation): string {
     return `${listNames(writers)} ${writers.length > 1 ? "are" : "is"} writing`;
 }
 
-function awayHint(away: string[]): string {
-    return `${listNames(away)} lost the connection. Stories wait there.`;
+function whoIsAway(away: string[]): string {
+    return `${listNames(away)} ${away.length > 1 ? "are" : "is"} away`;
 }
 
 /** Above the paper: who writes at the same time */

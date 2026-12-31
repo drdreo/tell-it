@@ -10,13 +10,13 @@ import {
     isWriting,
     looksOf,
     lostLine,
-    neighbour,
+    nextReader,
     Player,
     present,
     Profile,
     tabStore
 } from "@tell-it/data-access";
-import { GameStatus } from "@tell-it/domain";
+import { GameStatus, StoryData } from "@tell-it/domain";
 import { Announcer } from "@tell-it/ui";
 import { screenOf } from "./screen";
 
@@ -61,7 +61,7 @@ export class RoomView implements OnDestroy {
     readonly host = computed(() => hostOf(this.players()));
     readonly votesNeeded = computed(() => present(this.players()).length);
     readonly desk = computed(() => deskOf(this.session.deskKey(), this.room(), this.drafts.draft()));
-    readonly next = computed(() => neighbour(this.players(), this.session.myId(), 1));
+    readonly next = computed(() => nextReader(this.players(), this.session.myId()));
     readonly writers = computed(() => this.players().filter(player => !this.isMe(player) && isWriting(player)));
 
     readonly page = computed(() => this.position().page);
@@ -120,13 +120,13 @@ export class RoomView implements OnDestroy {
         return (player && this.looks().get(player.id)) ?? 0;
     }
 
-    /** Stories only tell the name of their author */
-    authorOf(story: { author: string }): Player | undefined {
-        return this.players().find(player => player.name === story.author);
+    authorOf(story: StoryData): Player | undefined {
+        return this.players().find(player => isAuthor(player, story));
     }
 
-    isMine(story: { author: string }): boolean {
-        return story.author === this.me()?.name;
+    isMine(story: StoryData): boolean {
+        const me = this.me();
+        return !!me && isAuthor(me, story);
     }
 
     goToPaper(): void {
@@ -231,4 +231,9 @@ export class RoomView implements OnDestroy {
             wasOnline = isOnline;
         });
     }
+}
+
+/** Older servers only tell the name */
+function isAuthor(player: Player, story: StoryData): boolean {
+    return story.authorId === undefined ? player.name === story.author : player.id === story.authorId;
 }

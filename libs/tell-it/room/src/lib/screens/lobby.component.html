@@ -3,12 +3,15 @@
     <div class="head">
         <h1 class="roomname" tabindex="-1">{{ view.roomName() }}</h1>
         <p>
-            @switch (invitation()) {
+            @switch (news()) {
                 @case ("copied") {
                     <b>Copied.</b> Paste it to your friends.
                 }
                 @case ("readout") {
                     Tell your friends: <b>{{ link() }}</b>
+                }
+                @case ("tooFew") {
+                    <b>It takes two to start.</b> Somebody just left.
                 }
                 @default {
                     {{ hint() }}

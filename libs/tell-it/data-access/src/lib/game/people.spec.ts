@@ -1,5 +1,5 @@
 import { TestRoom, user } from "../testing";
-import { fromSeatOf, hostOf, isWriting, looksOf, neighbour, present } from "./people";
+import { fromSeatOf, hostOf, isWriting, looksOf, nextReader, present } from "./people";
 
 const playersOf = (...users: ReturnType<typeof user>[]) => new TestRoom().users(...users).state.players;
 
@@ -7,10 +7,16 @@ describe("people", () => {
     const three = playersOf(user("Anna", { disconnected: true }), user("Ben"), user("Me"));
 
     it("goes around the fire", () => {
-        expect(neighbour(three, "me", 1)?.name).toBe("Anna");
-        expect(neighbour(three, "anna", -1)?.name).toBe("Me");
-        expect(neighbour(three, "nobody", 1)).toBeUndefined();
         expect(fromSeatOf(three, "me").map(({ name }) => name)).toEqual(["Me", "Anna", "Ben"]);
+    });
+
+    it("passes stories to the next one who is here", () => {
+        expect(nextReader(three, "ben")?.name).toBe("Me");
+        expect(nextReader(three, "me")?.name).toBe("Ben");
+        expect(nextReader(three, "nobody")).toBeUndefined();
+        const alone = playersOf(user("Me"), user("Anna", { disconnected: true }), user("Ben", { disconnected: true }));
+        expect(nextReader(alone, "me")?.name).toBe("Anna");
+        expect(nextReader(playersOf(user("Me")), "me")).toBeUndefined();
     });
 
     it("counts and asks only people who are here", () => {

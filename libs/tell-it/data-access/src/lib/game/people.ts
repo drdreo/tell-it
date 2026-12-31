@@ -1,8 +1,9 @@
 import { Player } from "./room-state";
 
-export function neighbour(players: readonly Player[], id: string, steps: 1 | -1): Player | undefined {
-    const seat = players.findIndex(player => player.id === id);
-    return seat < 0 ? undefined : players[(seat + steps + players.length) % players.length];
+/** Who gets the story of this player: the next one who is here. If nobody is, it waits at the next seat */
+export function nextReader(players: readonly Player[], id: string): Player | undefined {
+    const [me, ...others] = fromSeatOf(players, id);
+    return me?.id === id ? (present(others)[0] ?? others[0]) : undefined;
 }
 
 /** In passing order, but this player first */

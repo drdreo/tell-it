@@ -233,7 +233,7 @@ export type ReconnectFailureEvent = {
 
 /** The game refused an action, the type names it */
 export type GameActionFailureEvent = {
-    type: "submit_text" | "vote_finish" | "request_stories" | "set_place";
+    type: "start" | "submit_text" | "vote_finish" | "request_stories" | "set_place";
     success: false;
     error: string;
 };

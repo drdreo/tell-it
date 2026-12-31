@@ -64,14 +64,33 @@ export function sameSeat(players: readonly Player[], user: UserOverview, seat: n
     return byId ?? (bySeat?.name === user.name ? bySeat : undefined);
 }
 
-/** The player whose first line was just passed on. It is the one before the player who got it, nobody else gave a line */
-function openerSeat(state: RoomState, users: readonly UserOverview[]): number {
-    if (state.status !== GameStatus.Started) {
-        return -1;
-    }
-    const growth = users.map((user, seat) => queueGrowth(state.players, user, seat));
+/** A line that was passed on. Giver and receiver are seats. opening: it was the first line of the story */
+export interface PassedLine {
+    giver: number;
+    receiver: number;
+    opening: boolean;
+}
+
+/**
+ * The line between two lists of players. Stories also move without a new line: those of players who are gone or
+ * were voted out go on to somebody else.
+ */
+export function passedLine(before: readonly Player[], users: readonly UserOverview[]): PassedLine | null {
+    const growth = users.map((user, seat) => queueGrowth(before, user, seat));
     const receiver = growth.findIndex(change => change > 0);
-    return receiver < 0 || growth.some(change => change < 0) ? -1 : (receiver - 1 + users.length) % users.length;
+    const giver = growth.findIndex(change => change < 0);
+    if (receiver < 0 || users.length < before.length || users[giver]?.disconnected) {
+        return null;
+    }
+    return giver < 0
+        ? { giver: presentBefore(users, receiver), receiver, opening: true }
+        : { giver, receiver, opening: false };
+}
+
+/** Stories skip everybody who is gone, so the writer is the last one before the receiver who is here */
+function presentBefore(users: readonly UserOverview[], receiver: number): number {
+    const seats = users.map((_, steps) => (receiver - 1 - steps + 2 * users.length) % users.length);
+    return seats.find(seat => !users[seat].disconnected) ?? seats[0];
 }
 
 function queueGrowth(players: readonly Player[], user: UserOverview, seat: number): number {
@@ -80,15 +99,25 @@ function queueGrowth(players: readonly Player[], user: UserOverview, seat: numbe
 }
 
 function withUsers(state: RoomState, users: readonly UserOverview[]): RoomState {
-    const opener = openerSeat(state, users);
+    const line = state.status === GameStatus.Started ? passedLine(state.players, users) : null;
+    const opener = line?.opening ? line.giver : -1;
     const players = users.map((user, seat) => {
         const before = sameSeat(state.players, user, seat);
         // Older servers do not tell who has a story
         const hasStory = user.hasStory ?? (seat === opener || before?.hasStory || false);
         return { ...user, look: user.look ?? -1, hasStory };
     });
-    const passedOn = sumOf(users, (user, seat) => Math.max(0, queueGrowth(state.players, user, seat)));
-    return { ...state, players, lines: state.status === GameStatus.Started ? state.lines + passedOn : state.lines };
+    return { ...withNewIds(state, users), players, lines: state.lines + (line ? 1 : 0) };
+}
+
+/** The stories stay with their author when the id of the author changes */
+function withNewIds(state: RoomState, users: readonly UserOverview[]): RoomState {
+    const newIds = new Map(users.map((user, seat) => [sameSeat(state.players, user, seat)?.id, user.id]));
+    const follow = (story: StoryData): StoryData => {
+        const newId = story.authorId && newIds.get(story.authorId);
+        return newId && newId !== story.authorId ? { ...story, authorId: newId } : story;
+    };
+    return { ...state, story: state.story && follow(state.story), stories: state.stories?.map(follow) ?? null };
 }
 
 function withStatus(state: RoomState, status: GameStatus): RoomState {

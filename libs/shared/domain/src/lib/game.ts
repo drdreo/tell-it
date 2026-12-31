@@ -16,6 +16,8 @@ export type StoryData = {
     /** Only in the final stories: every line on its own. Who wrote a line is never sent */
     lines?: string[];
     author: string;
+    /** The id of that player right now, because names are not unique. Older servers leave it out */
+    authorId?: string;
     stats: StoryStats;
 };
 

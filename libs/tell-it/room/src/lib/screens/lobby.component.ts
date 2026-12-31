@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { CampSlotDirective } from "@tell-it/campfire";
 import { Announcer, ConnectionNoteComponent, IconComponent, ScreenDirective } from "@tell-it/ui";
 import { inviteLink } from "@tell-it/utils";
@@ -19,7 +20,7 @@ export class LobbyComponent {
     private readonly announcer = inject(Announcer);
     protected readonly view = inject(RoomView);
 
-    protected readonly invitation = signal<"" | "copied" | "readout">("");
+    protected readonly news = signal<"" | "copied" | "readout" | "tooFew">("");
     protected readonly link = computed(() => inviteLink(location.origin, this.view.roomName()));
     protected readonly canChoosePlace = computed(() => this.view.room().place !== null);
     private readonly isHost = computed(() => this.view.host()?.id === this.view.me()?.id);
@@ -39,7 +40,11 @@ export class LobbyComponent {
         // It worked when somebody comes, then the count is more interesting
         effect(() => {
             this.view.votesNeeded();
-            this.invitation.set("");
+            this.news.set("");
+        });
+        this.view.session.startRefused$.pipe(takeUntilDestroyed()).subscribe(() => {
+            this.news.set("tooFew");
+            this.announcer.say("It takes two to start.");
         });
     }
 
@@ -50,6 +55,6 @@ export class LobbyComponent {
         } else if (result === "readout") {
             this.announcer.say("Copying did not work. Tell your friends what is on the screen.");
         }
-        this.invitation.set(result);
+        this.news.set(result);
     }
 }
