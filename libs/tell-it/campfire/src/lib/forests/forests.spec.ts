@@ -1,5 +1,6 @@
 import { seededRandom } from "./drawing";
 import { CreateForest, Forest, ForestKit } from "./forest.types";
+import * as jungle from "./jungle";
 import * as lake from "./lake";
 import * as ocean from "./ocean";
 import * as oldwood from "./oldwood";
@@ -7,7 +8,8 @@ import * as oldwood from "./oldwood";
 const forests: [string, { createForest: CreateForest; styles: string }][] = [
     ["lake", lake],
     ["ocean", ocean],
-    ["oldwood", oldwood]
+    ["oldwood", oldwood],
+    ["jungle", jungle]
 ];
 
 /** jsdom draws nothing: every method of this canvas does nothing and every value can be set */
