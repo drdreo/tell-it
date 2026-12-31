@@ -9,14 +9,14 @@ describe("where the camp is on the screen", () => {
         const { x, y, scale, tiny } = placeCamp(free("all", 460), PHONE);
         expect(scale).toBeCloseTo(390 / 352);
         expect(x + 180 * scale).toBeCloseTo(195);
-        expect(y + ((64 + 388) / 2) * scale).toBeCloseTo(120 + 230);
+        expect(y + ((64 + 388) / 2) * scale).toBeCloseTo(120 + 230 - 14 * scale);
         expect(tiny).toBe(false);
     });
 
-    it("leaves room for a name tag above and below", () => {
+    it("leaves room for name tags, more below where the own one hangs lower", () => {
         const { y, scale } = placeCamp(free("all", 330), PHONE);
-        expect(y + 64 * scale - 120).toBeCloseTo(42);
-        expect(120 + 330 - (y + 388 * scale)).toBeCloseTo(42);
+        expect(y + 64 * scale - 120).toBeCloseTo(28);
+        expect(120 + 330 - (y + 388 * scale)).toBeCloseTo(56);
     });
 
     it("shows only the names when there is very little room", () => {

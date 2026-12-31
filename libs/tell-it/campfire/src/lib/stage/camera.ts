@@ -13,6 +13,8 @@ const SCREEN_MARGIN = 32;
 /** Height of a name tag on the screen, and when it shows the name only */
 const TAG = 42;
 const SMALL_TAG = 27;
+/** The tag below oneself hangs lower than the feet, and there is room to spare at the top */
+const LIFT = 14;
 /** The horizon in camp units */
 const HORIZON = 104;
 /** Where the horizon is on the screen when the landscape lies as it was drawn */
@@ -60,9 +62,10 @@ export function placeCamp(free: Free, screen: Screen): CampPlace {
     const beside = (height - 2 * tag) / content;
     const upright = beside > 1 ? height / (content + 2 * tag) : beside;
     const scale = Math.min(across, upright, 1.5);
+    const lift = tag === TAG ? LIFT * Math.max(1, scale) : 0;
     return {
         x: middle - 180 * scale,
-        y: free.top + (height - content * scale) / 2 - top * scale,
+        y: free.top + (height - content * scale) / 2 - top * scale - lift,
         scale,
         middle,
         tiny

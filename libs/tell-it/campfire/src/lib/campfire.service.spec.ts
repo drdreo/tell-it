@@ -110,6 +110,21 @@ describe("CampfireService", () => {
         expect(tag?.querySelector("span")?.textContent).toBe(evil);
     });
 
+    it("keeps the name tags apart when many sit at the fire", () => {
+        const people = (count: number) =>
+            Array.from({ length: count }, (_, i) => person(`p${i}`, { me: i === 0, name: `P${i}` }));
+        const above = () => all(".person.up b").map(name => name.textContent);
+        service.mount(host);
+        service.draw(picture(...people(6)));
+        expect(find("#camp")?.classList).not.toContain("crowd");
+        expect(above()).toEqual(["P2", "P3", "P4"]);
+        service.draw(picture(...people(8)));
+        expect(find("#camp")?.classList).toContain("crowd");
+        expect(above()).toEqual(["P2", "P3", "P4", "P5", "P6"]);
+        service.draw(picture(...people(9)));
+        expect(find("#camp")?.classList).toContain("many");
+    });
+
     it("folds a page with any text in it", async () => {
         service.mount(host);
         service.draw(picture(person("a", { me: true })));

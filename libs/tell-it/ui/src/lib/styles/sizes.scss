@@ -154,16 +154,20 @@
         padding-inline: 0.7rem;
     }
 
+    .tell .head h1 {
+        font-size: 1.75rem;
+    }
+}
+
+/* Many phones are 360 wide: all four small buttons stay in one row */
+@media (max-width: 23.4rem) {
     .nav {
         gap: 0.35rem;
     }
 
     .nav .btn {
         padding-inline: 0.7rem;
-    }
-
-    .tell .head h1 {
-        font-size: 1.75rem;
+        font-size: 1rem;
     }
 }
 

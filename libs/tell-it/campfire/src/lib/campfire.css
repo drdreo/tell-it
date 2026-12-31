@@ -362,7 +362,8 @@
     opacity: 0;
 }
 
-.tiny .person .tag span {
+.tiny .person .tag span,
+.crowd .person .tag span {
     display: none;
 }
 

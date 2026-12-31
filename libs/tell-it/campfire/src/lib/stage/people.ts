@@ -11,6 +11,9 @@ const AWAY: PoseIndex = 4;
 
 /** Who sits above this line has the name tag above the head */
 const FAR_SIDE = 180;
+/** So many sit close together: the tags show only names, and those at the sides have theirs above the head as well */
+const CROWD = 7;
+const CROWDED_FAR_SIDE = 230;
 /** More people than this have no room for name tags */
 const MOST_TAGS = 8;
 /** Name tags are this many letters wide. When the letters are so large that one fills the screen, there are none */
@@ -52,7 +55,7 @@ class Camper implements Sitter {
         this.element.append(this.body, this.tag);
     }
 
-    show(person: CampPerson, seat: Seat, withTag: boolean): void {
+    show(person: CampPerson, seat: Seat, withTag: boolean, isCrowd: boolean): void {
         const { element } = this;
         this.seat = seat;
         this.me = person.me;
@@ -60,7 +63,7 @@ class Camper implements Sitter {
         element.style.zIndex = String(Math.round(seat.y / 10));
         element.style.transform = `translate(${seat.x.toFixed(1)}px, ${seat.y.toFixed(1)}px)`;
         element.style.setProperty("--s", seat.scale.toFixed(3));
-        element.classList.toggle("up", seat.y < FAR_SIDE);
+        element.classList.toggle("up", seat.y < (isCrowd ? CROWDED_FAR_SIDE : FAR_SIDE));
         element.classList.toggle("far", seat.y < FAR_SIDE && Math.abs(seat.x - 180) < 40);
         element.classList.toggle("away", person.away);
         element.classList.toggle("me", person.me);
@@ -112,13 +115,15 @@ export class People {
         this.picture = picture;
         const { people, tags } = picture;
         this.camp.style.setProperty("--fire", picture.fire.toFixed(2));
+        const isCrowd = people.length >= CROWD;
+        this.camp.classList.toggle("crowd", isCrowd);
         this.camp.classList.toggle("many", people.length > MOST_TAGS || isTextTooLarge());
         this.camp.dataset["tags"] = tags ? "on" : "off";
         this.dismiss(new Set(people.map(person => person.id)));
         people.forEach((person, index) => {
             const seat = seatOf(index, people.length);
             const camper = this.campers.get(person.id) ?? this.welcome(person.id, seat);
-            camper.show(person, seat, tags);
+            camper.show(person, seat, tags, isCrowd);
         });
         this.keepTagsOnScreen();
     }
