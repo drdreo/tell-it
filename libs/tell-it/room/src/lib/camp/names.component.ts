@@ -7,7 +7,8 @@ import { StageDirector } from "./stage-director.service";
     template: `
         @for (person of picture().people; track person.id) {
             <li>
-                <b>{{ person.me ? "You" : person.name }}</b> <span>{{ person.text }}</span>
+                <b>{{ person.me ? "You" : person.name }}</b
+                >&ngsp;<span>{{ person.text }}</span>
             </li>
         }
     `,
