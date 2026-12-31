@@ -1,20 +1,19 @@
-import { provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
-import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
+import { CampfireService } from "@tell-it/campfire";
 import { AppComponent } from "./app.component";
-import { describe, beforeEach, it, expect } from "vitest";
 
 describe("AppComponent", () => {
-    beforeEach(() => {
+    it("puts the screens and the announcements above the one landscape", async () => {
+        const stage = { mount: jest.fn(), destroy: jest.fn() };
         TestBed.configureTestingModule({
             imports: [AppComponent],
-            providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
-        }).compileComponents();
-    });
-
-    it("should create the app", () => {
+            providers: [provideRouter([]), { provide: CampfireService, useValue: stage }]
+        });
         const fixture = TestBed.createComponent(AppComponent);
-        const app = fixture.debugElement.componentInstance;
-        expect(app).toBeTruthy();
+        await fixture.whenStable();
+        const page: HTMLElement = fixture.nativeElement;
+        expect(page.querySelector("tell-it-campfire + main#app + [role=status]")).toBeTruthy();
+        expect(stage.mount).toHaveBeenCalledTimes(1);
     });
 });

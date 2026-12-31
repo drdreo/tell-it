@@ -2,9 +2,11 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "outDir": "../../dist/out-tsc",
-        "module": "preserve",
-        "types": []
+        "module": "commonjs",
+        "isolatedModules": true,
+        "emitDecoratorMetadata": false,
+        "types": ["jest", "node"]
     },
-    "files": [],
-    "include": ["**/*.spec.ts", "**/*.test.ts", "**/*.d.ts"]
+    "files": ["src/test-setup.ts"],
+    "include": ["jest.config.ts", "**/*.spec.ts", "**/*.test.ts", "**/*.d.ts"]
 }

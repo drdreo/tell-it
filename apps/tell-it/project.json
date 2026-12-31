@@ -73,9 +73,10 @@
             }
         },
         "test": {
-            "executor": "@angular/build:unit-test",
+            "executor": "@nx/jest:jest",
+            "outputs": ["{workspaceRoot}/coverage/apps/tell-it"],
             "options": {
-                "browsers": ["chromium"]
+                "jestConfig": "apps/tell-it/jest.config.ts"
             }
         }
     }
