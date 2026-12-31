@@ -18,7 +18,7 @@ import { fireWords, toPaperWords } from "./fire-words";
                     <p>{{ words().hint }}</p>
                 }
             </div>
-            <div class="campslot" tellItCampSlot="all"></div>
+            <div class="campslot" tellItCampSlot="all" data-fit="all"></div>
             <tell-it-names />
             @if (toPaper() && !isAsking()) {
                 <div class="bar">

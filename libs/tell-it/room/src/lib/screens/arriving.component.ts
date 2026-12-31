@@ -13,7 +13,7 @@ import { RoomView } from "../room-view.service";
                 <h1 class="roomname" tabindex="-1">{{ view.roomName() }}</h1>
                 <p>Finding your seat…</p>
             </div>
-            <div class="campslot" tellItCampSlot="all"></div>
+            <div class="campslot" tellItCampSlot="all" data-fit="all"></div>
             <div class="nav">
                 <button type="button" class="btn" (click)="view.session.leave()"><span>Leave</span></button>
             </div>

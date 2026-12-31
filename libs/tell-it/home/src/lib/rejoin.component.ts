@@ -10,7 +10,7 @@ import { IconComponent, ScreenDirective } from "@tell-it/ui";
             <div class="head">
                 <h1 class="logo" tabindex="-1">Tell<i>It</i></h1>
             </div>
-            <div class="campslot" tellItCampSlot="bare"></div>
+            <div class="campslot" tellItCampSlot="bare" data-fit="bare"></div>
             <div class="form">
                 <p class="note">
                     <span

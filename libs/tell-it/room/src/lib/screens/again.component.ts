@@ -19,7 +19,7 @@ import { RoomView } from "../room-view.service";
                     <p>When everyone is in, it starts again.</p>
                 }
             </div>
-            <div class="campslot" tellItCampSlot="all"></div>
+            <div class="campslot" tellItCampSlot="all" data-fit="all"></div>
             <tell-it-names />
             <div class="bar">
                 @if (isIn()) {

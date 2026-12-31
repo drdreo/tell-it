@@ -5,7 +5,7 @@
             <p>No fire is burning yet.</p>
         }
     </div>
-    <div class="campslot" tellItCampSlot="bare"></div>
+    <div class="campslot" tellItCampSlot="bare" data-fit="bare"></div>
     <div class="fires">
         @for (fire of fires(); track fire.name) {
             <button type="button" (click)="pick(fire.name)">
