@@ -85,15 +85,36 @@
     .fires button {
         min-height: 4.2rem;
     }
+
+    /* The camp keeps its size: the note is one line and takes the place of the words under the heading */
+    .screen:not(.home, .write) .note.off {
+        width: fit-content;
+        margin: 0 auto;
+        padding: 0.2rem 0.9rem 0.25rem;
+    }
+
+    .screen:not(.home, .write) .note.off .hint {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .screen:not(.home):has(.note.off) .head p {
+        display: none;
+    }
 }
 
 @media (max-height: 31rem) and (orientation: portrait) {
+    /* No room for the camp. The landscape without it fills the screen */
     .home .campslot {
+        position: fixed;
+        inset: 0;
         min-height: 0;
-        flex: 0 0 0;
     }
 
-    body:has(.home) #camp {
+    body:has(.home) #camp > :not(#floor) {
         opacity: 0;
     }
 

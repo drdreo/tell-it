@@ -10,7 +10,8 @@ const PATIENCE = 700;
         @if (isLate()) {
             <div class="note off">
                 <span
-                    ><b>{{ title() }}</b> {{ hint() }}</span
+                    ><b>{{ title() }}</b
+                    >&ngsp;<span class="hint">{{ hint() }}</span></span
                 >
             </div>
         }
