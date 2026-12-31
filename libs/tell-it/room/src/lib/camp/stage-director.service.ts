@@ -98,8 +98,9 @@ export class StageDirector {
     }
 
     private stirFor(giverId: string): void {
-        if (!this.view.isMe({ id: giverId }) && this.screenName() === "fire") {
-            setTimeout(() => this.stage.stir(7), 700);
+        if (!this.view.isMe({ id: giverId })) {
+            // I may have started to write until the plane is in the air
+            setTimeout(() => this.screenName() === "fire" && this.stage.stir(7), 700);
         }
     }
 }
