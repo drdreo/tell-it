@@ -3,6 +3,8 @@
     "compilerOptions": {
         "outDir": "../../../dist/out-tsc",
         "module": "commonjs",
+        "isolatedModules": true,
+        "emitDecoratorMetadata": false,
         "types": ["jest", "node"]
     },
     "files": ["src/test-setup.ts"],

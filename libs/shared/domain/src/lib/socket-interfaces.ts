@@ -19,16 +19,8 @@ export type GameStatusData = {
     status: GameStatus;
 };
 
-type StoryData_Stats = {
-    avgReadingTime: number;
-    words: number;
-    turns: number;
-};
-
-export type StoryData_Event = {
-    text: string;
-    author: string;
-    stats: StoryData_Stats;
+export type PlaceData = {
+    place: string;
 };
 
 export type FinishVotesData = {
@@ -60,14 +52,16 @@ export type WebSocketSuccessEvent =
     | RestartVoteUpdateEvent
     | FinalStoriesEvent
     | UserKickedEvent
-    | PlaceUpdateEvent;
+    | PlaceUpdateEvent
+    | PongEvent;
 
 export type WebSocketErrorEvent =
     | ErrorEvent
     | CreateRoomFailureEvent
     | JoinRoomFailureEvent
     | LeaveRoomFailureEvent
-    | ReconnectFailureEvent;
+    | ReconnectFailureEvent
+    | GameActionFailureEvent;
 
 export type WebSocketMessage = WebSocketSuccessEvent | WebSocketErrorEvent;
 
@@ -84,7 +78,8 @@ export type WebSocketAction =
     | VoteKickAction
     | RequestStoriesAction
     | RequestUpdateAction
-    | SetPlaceAction;
+    | SetPlaceAction
+    | PingAction;
 
 /**
  * Success Events
@@ -100,6 +95,8 @@ export type WelcomeEvent = {
 export type JoinRoomSuccessData = {
     roomId: string;
     clientId: string;
+    /** Secret, the only way back to the seat. Servers that do not know it leave it out */
+    token?: string;
 };
 export type JoinRoomSuccessEvent = {
     type: "join_room_result";
@@ -162,10 +159,11 @@ export type GameStatusEvent = {
     data: GameStatusData;
 };
 
+/** Only for players who already own a story. Without data: there is nothing to continue */
 export type StoryUpdateEvent = {
     type: "story_update";
     success: true;
-    data: StoryData_Event;
+    data?: StoryData | null;
 };
 
 export type FinishVoteUpdateEvent = {
@@ -198,9 +196,12 @@ export type UserKickedEvent = {
 export type PlaceUpdateEvent = {
     type: "place_update";
     success: true;
-    data: {
-        place: string;
-    };
+    data: PlaceData;
+};
+
+export type PongEvent = {
+    type: "pong";
+    success: true;
 };
 
 /**
@@ -230,6 +231,13 @@ export type ReconnectFailureEvent = {
     error: string;
 };
 
+/** The game refused an action, the type names it */
+export type GameActionFailureEvent = {
+    type: "submit_text" | "vote_finish" | "request_stories" | "set_place";
+    success: false;
+    error: string;
+};
+
 export type ErrorEvent = {
     type: "error";
     success: false;
@@ -245,6 +253,7 @@ export type JoinRoomAction = {
         gameType: "tellit";
         roomId: string | undefined;
         playerName: string;
+        useToken?: boolean;
         options?: {
             spectatorsAllowed?: boolean;
             isPublic?: boolean;
@@ -272,6 +281,9 @@ export type ReconnectAction = {
     data: {
         roomId: string;
         clientId: string;
+        token?: string;
+        /** Also when the server still believes in the old connection. Only with a token */
+        takeOver?: boolean;
     };
 };
 
@@ -319,7 +331,10 @@ export type RequestUpdateAction = {
 /** Only before the round starts */
 export type SetPlaceAction = {
     type: "set_place";
-    data: {
-        place: string;
-    };
+    data: PlaceData;
+};
+
+/** Answered with a pong, to find out if the connection still works */
+export type PingAction = {
+    type: "ping";
 };
