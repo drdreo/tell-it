@@ -1,5 +1,6 @@
 import { seededRandom } from "./drawing";
 import { CreateForest, Forest, ForestKit } from "./forest.types";
+import * as astra from "./astra";
 import * as jungle from "./jungle";
 import * as lake from "./lake";
 import * as mountain from "./mountain";
@@ -11,14 +12,16 @@ const forests: [string, { createForest: CreateForest; styles: string }][] = [
     ["ocean", ocean],
     ["oldwood", oldwood],
     ["jungle", jungle],
-    ["mountain", mountain]
+    ["mountain", mountain],
+    ["astra", astra]
 ];
 
 /** jsdom draws nothing: every method of this canvas does nothing and every value can be set */
-const drawing = (): CanvasRenderingContext2D =>
-    new Proxy({} as Record<string | symbol, unknown>, {
+function drawing(this: HTMLCanvasElement): CanvasRenderingContext2D {
+    return new Proxy({ canvas: this } as Record<string | symbol, unknown>, {
         get: (values, name) => (name in values ? values[name] : () => undefined)
     }) as unknown as CanvasRenderingContext2D;
+}
 
 let animations: { playState: string }[] = [];
 let listeners = 0;
@@ -105,7 +108,16 @@ describe.each(forests)("forest %s", (key, { createForest, styles }) => {
             remove(...args);
         });
         Object.assign(Element.prototype, { animate: fakeAnimation, getAnimations: () => [] });
-        Object.assign(globalThis, { MutationObserver: FakeObserver, ResizeObserver: FakeObserver, Path2D: class {} });
+        Object.assign(globalThis, {
+            MutationObserver: FakeObserver,
+            ResizeObserver: FakeObserver,
+            Path2D: class {},
+            matchMedia: () => ({
+                matches: false,
+                addEventListener: () => listeners++,
+                removeEventListener: () => listeners--
+            })
+        });
     });
 
     afterEach(() => {
