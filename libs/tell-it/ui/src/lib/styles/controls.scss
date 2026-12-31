@@ -69,7 +69,7 @@ button {
     outline-offset: 3px;
 }
 
-:is(.sheet, .page, .dock) :is(button, textarea):focus-visible {
+:is(.sheet, .page, .dock, .invite) :is(button, textarea):focus-visible {
     outline-color: var(--ink);
 }
 

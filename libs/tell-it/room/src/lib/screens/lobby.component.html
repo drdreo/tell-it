@@ -3,19 +3,10 @@
     <div class="head">
         <h1 class="roomname" tabindex="-1">{{ view.roomName() }}</h1>
         <p>
-            @switch (news()) {
-                @case ("copied") {
-                    <b>Copied.</b> Paste it to your friends.
-                }
-                @case ("readout") {
-                    Tell your friends: <b>{{ link() }}</b>
-                }
-                @case ("tooFew") {
-                    <b>It takes two to start.</b> Somebody just left.
-                }
-                @default {
-                    {{ hint() }}
-                }
+            @if (isTooFew()) {
+                <b>It takes two to start.</b> Somebody just left.
+            } @else {
+                {{ hint() }}
             }
         </p>
     </div>
@@ -32,12 +23,15 @@
     <tell-it-dock class="contents" />
     @if (!view.dock()) {
         <div class="nav">
-            <button type="button" class="btn" (click)="invite()"><span>Invite</span></button>
+            <button type="button" class="btn" (click)="isInviting.set(true)"><span>Invite</span></button>
             @if (canChoosePlace()) {
                 <button type="button" class="btn" (click)="view.toggleDock('place')"><span>Place</span></button>
             }
             <button type="button" class="btn" (click)="view.toggleDock('help')"><span>Rules</span></button>
             <button type="button" class="btn" (click)="view.toggleDock('leave')"><span>Leave</span></button>
         </div>
+    }
+    @if (isInviting()) {
+        <tell-it-invite (closed)="isInviting.set(false)" />
     }
 </div>

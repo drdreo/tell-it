@@ -21,18 +21,23 @@ export class TapGuard {
         return ++this.screens === 1;
     }
 
+    /** Something opened above the screen. The second tap must not close it again */
+    dialogAppeared(): void {
+        this.screenUntil = Date.now() + AFTER_NEW_SCREEN;
+    }
+
     barAppeared(): void {
         this.barUntil = Date.now() + AFTER_NEW_BUTTON;
     }
 
     private filter(event: MouseEvent): void {
         const isFromKeyboard = event.detail === 0;
-        const button = event.target instanceof Element ? event.target.closest("#app button") : null;
-        if (!button || isFromKeyboard) {
+        const target = event.target instanceof Element ? event.target.closest("#app :is(button, dialog)") : null;
+        if (!target || isFromKeyboard) {
             return;
         }
         const now = Date.now();
-        if (now < this.screenUntil || (now < this.barUntil && button.closest(".bar"))) {
+        if (now < this.screenUntil || (now < this.barUntil && target.closest(".bar"))) {
             event.stopPropagation();
             event.preventDefault();
         }

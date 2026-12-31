@@ -1,0 +1,67 @@
+<dialog
+    #dialog
+    class="invite"
+    aria-labelledby="invite-title"
+    (close)="finish()"
+    (pointerdown)="isPressedOutside = isOutside($event)"
+    (click)="isPressedOutside && isOutside($event) && close()">
+    <div class="card">
+        <h2 #title id="invite-title" tabindex="-1"><span class="sr">Invite friends to </span>{{ view.roomName() }}</h2>
+        <button type="button" class="btn shut" aria-label="Close" (click)="close()">
+            <tell-it-icon name="close" />
+        </button>
+        <div class="code">
+            @if (code(); as code) {
+                <svg
+                    role="img"
+                    aria-label="QR code with the link"
+                    [attr.viewBox]="'0 0 ' + code.size + ' ' + code.size">
+                    <path [attr.d]="code.path" />
+                </svg>
+            } @else if (hasNoCode()) {
+                <p>The code did not load. Send the link.</p>
+            }
+        </div>
+        <div class="ways">
+            <p>
+                @switch (problem()) {
+                    @case ("copy") {
+                        <b>Copying is blocked here.</b> The link is marked, copy it by hand.
+                    }
+                    @case ("share") {
+                        <b>Sharing did not work.</b> Copy the link.
+                    }
+                    @default {
+                        @if (friends().length > 1) {
+                            <span class="circle" aria-hidden="true">
+                                @for (friend of friends().slice(-MOST_TOKENS); track friend.id) {
+                                    <span class="tok" [style.background]="friend.color">{{ friend.letter }}</span>
+                                }
+                            </span>
+                            {{ friends().length }} at the fire
+                        } @else {
+                            Scan it to sit down at the fire.
+                        }
+                    }
+                }
+            </p>
+            <p #address class="address">{{ origin }}<wbr />{{ path }}</p>
+            <div class="pair">
+                <button type="button" class="btn copy" [class.done]="isCopied()" (click)="copy()">
+                    <!-- Built again for every copy, so that a second tap shows something too -->
+                    @for (copy of [{ count: copies() }]; track copy.count) {
+                        <span [class.new]="isCopied()">{{ isCopied() ? "Copied" : "Copy link" }}</span>
+                    }
+                    @if (isCopied()) {
+                        <tell-it-icon name="done" />
+                    }
+                </button>
+                @if (canShare) {
+                    <button type="button" class="btn" (click)="share()"><span>Share</span></button>
+                }
+            </div>
+        </div>
+    </div>
+    <!-- Screen readers do not hear what is said outside of an open dialog -->
+    <div class="sr" role="status">{{ announcer.text() }}</div>
+</dialog>
