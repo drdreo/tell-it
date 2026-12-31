@@ -30,7 +30,6 @@ export interface CampPerson {
     id: string;
     name: string;
     look: number;
-    letter: string;
     pose: Pose;
     /** What they do, below the name */
     text: string;

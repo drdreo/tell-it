@@ -32,7 +32,7 @@ export class Speech {
                 return "stopped";
             }
             if (recording && i + 1 < lines.length) {
-                this.voice.record(lines[i + 1]).catch(() => undefined);
+                void this.recordingOf(lines[i + 1], run);
             }
             onLine(i);
             const wasSpoken = await this.speak(lines[i], recording, run);
@@ -77,7 +77,7 @@ export class Speech {
         return true;
     }
 
-    /** After the first failure the phone reads the rest, two voices in one story would be odd */
+    /** After the first failure the phone reads the rest: two voices in one story would be odd, and every try costs */
     private async recordingOf(line: string, run: number): Promise<Blob | null> {
         if (this.runWithoutWorker === run) {
             return null;
@@ -85,13 +85,22 @@ export class Speech {
         try {
             return await this.voice.record(line);
         } catch {
-            this.runWithoutWorker = run;
+            this.giveUpWorker(run);
             return null;
+        }
+    }
+
+    private giveUpWorker(run: number): void {
+        if (run === this.run) {
+            this.runWithoutWorker = run;
         }
     }
 
     private async speak(line: string, recording: Blob | null, run: number): Promise<boolean> {
         const wasPlayed = recording !== null && (await this.play(recording));
+        if (!wasPlayed) {
+            this.giveUpWorker(run);
+        }
         return wasPlayed || (run === this.run && (await this.speakWithPhone(line)));
     }
 

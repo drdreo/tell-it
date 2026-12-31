@@ -1,6 +1,5 @@
 import { CampPerson, CampPicture, SeatSide } from "@tell-it/campfire";
 import { fromSeatOf, isWriting, Player } from "@tell-it/data-access";
-import { firstLetter } from "@tell-it/utils";
 import { ScreenName } from "../screen";
 
 /** What somebody does at the fire */
@@ -37,7 +36,6 @@ function personAt(player: Player, side: SeatSide, view: CampView): CampPerson {
         id: player.id,
         name: player.name,
         look: view.lookOf(player),
-        letter: firstLetter(player.name),
         away: player.disconnected,
         me: player.id === view.myId,
         ...(player.disconnected ? { pose: "", text: "is away" } : actOf(player, side, view))

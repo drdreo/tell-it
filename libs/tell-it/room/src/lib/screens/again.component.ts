@@ -22,16 +22,17 @@ import { RoomView } from "../room-view.service";
             <div class="campslot" tellItCampSlot="all" data-fit="all"></div>
             <tell-it-names />
             <div class="bar">
-                @if (isIn()) {
-                    <button type="button" class="btn wide" (click)="view.session.voteRestart()">
-                        <span>Not me after all</span>
-                    </button>
-                } @else {
-                    <button type="button" class="btn main" (click)="view.session.voteRestart()">
-                        <span>I’m in</span>
+                <button
+                    type="button"
+                    class="btn"
+                    [class.main]="!isIn()"
+                    [class.wide]="isIn()"
+                    (click)="view.session.voteRestart()">
+                    <span>{{ isIn() ? "Not me after all" : "I’m in" }}</span>
+                    @if (!isIn()) {
                         <tell-it-icon name="go" />
-                    </button>
-                }
+                    }
+                </button>
             </div>
             <tell-it-dock class="contents" />
             @if (!view.dock()) {

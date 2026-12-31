@@ -8,9 +8,6 @@ export interface Seat {
     side: SeatSide;
 }
 
-/** The fire itself is in the middle of the ring */
-export const HEARTH = { x: 180, y: 240 };
-
 /** More people than this get smaller */
 const COMFORTABLE = 7;
 

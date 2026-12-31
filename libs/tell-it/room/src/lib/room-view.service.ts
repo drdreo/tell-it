@@ -94,7 +94,12 @@ export class RoomView implements OnDestroy {
     constructor() {
         this.session.happenings$.pipe(takeUntilDestroyed()).subscribe(happening => this.tell(happening));
         this.session.synced$.pipe(takeUntilDestroyed()).subscribe(() => this.follow(this.room().status));
-        this.session.lineRefused$.pipe(takeUntilDestroyed()).subscribe(() => this.returnLine());
+        this.session.lineRefused$.pipe(takeUntilDestroyed()).subscribe(() => {
+            // The line can cross the last vote, then the stories tell about it
+            if (this.room().status === GameStatus.Started) {
+                this.returnLine();
+            }
+        });
         if (this.session.phase() === "seated") {
             this.follow(this.room().status);
         } else {
@@ -187,16 +192,17 @@ export class RoomView implements OnDestroy {
         if (status === this.position().status && room === this.position().room) {
             return;
         }
+        this.refusal.set("");
         this.position.set({ ...START, room, status, lost: status === GameStatus.Ended ? this.collectLostLine() : "" });
     }
 
     private collectLostLine(): string {
-        const draft = this.drafts.draft();
-        if (!draft?.key.startsWith(`${this.roomName()}|`)) {
-            return "";
-        }
-        this.drafts.clear();
-        return lostLine(draft, this.room());
+        return this.drafts
+            .takeAll()
+            .filter(({ key }) => key.startsWith(`${this.roomName()}|`))
+            .map(draft => lostLine(draft, this.room()))
+            .filter(line => line)
+            .join(" … ");
     }
 
     private tell(happening: Happening): void {

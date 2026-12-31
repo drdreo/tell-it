@@ -65,7 +65,7 @@ export class HomeComponent {
             }
         });
         effect(() => {
-            this.stage.draw(homePicture(this.name(), this.look()));
+            this.stage.draw(homePicture(this.look()));
             this.stage.drawPlanes({});
         });
     }

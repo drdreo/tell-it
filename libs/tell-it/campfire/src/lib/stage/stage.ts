@@ -24,6 +24,8 @@ const STIR_BY_HAND = 22;
 /** So many sparks at once make the fox look up, most of the time */
 const LOUD = 14;
 const STARTLES = 0.8;
+/** This forest has other animals than the fox */
+const WITHOUT_FOX: PlaceKey = "jungle";
 
 type Stories = [counts: Record<string, number>, bornAt?: string];
 
@@ -58,6 +60,7 @@ export class Stage implements CampfireStage {
     /** As somebody asked for it, also while everything stands still */
     private speed = 1;
     private isMoving = false;
+    private isRepainting = false;
     private last = 0;
     /** Pages that are being folded. The plane that they become must not lie there before */
     private folding = 0;
@@ -230,7 +233,9 @@ export class Stage implements CampfireStage {
             this.elements.world.style.setProperty("--flick", String(fire.flick));
         }
         this.landscape.step(dt);
-        this.wildlife?.step(dt, fire.speed < 1);
+        if (this.elements.world.dataset["scene"] !== WITHOUT_FOX) {
+            this.wildlife?.step(dt, fire.speed < 1);
+        }
     }
 
     private paintStillFire(): void {
@@ -246,6 +251,23 @@ export class Stage implements CampfireStage {
         if (this.fire.fitTo(this.camera.s) && !this.isMoving) {
             this.paintStillFire();
         }
+        this.repaintStill();
+    }
+
+    /** Nothing moves, but the camera or the size of the page did. Waits until the forest noticed it too */
+    private repaintStill(): void {
+        if (this.isMoving || this.isRepainting) {
+            return;
+        }
+        this.isRepainting = true;
+        let pictures = 0;
+        this.lifetime.animate(() => {
+            this.isRepainting = pictures++ < 1;
+            if (!this.isRepainting && !this.isMoving) {
+                this.landscape.repaint();
+            }
+            return this.isRepainting;
+        });
     }
 
     /** The camp is a part of the page, except when the stories are read: then the page scrolls before the sky */

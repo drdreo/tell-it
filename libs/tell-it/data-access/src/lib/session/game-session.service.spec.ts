@@ -171,6 +171,24 @@ describe("GameSession", () => {
             expect(drafts.draft()).toEqual({ key: "LAKE|opening", text: "Once." });
         });
 
+        it("is remembered when my stories moved on while I was away", () => {
+            FakeSocket.last.say(ok("story_update", story("Ben", 1)));
+            expect(session.submit("Then it rained.")).toBe(true);
+            cutConnection();
+            FakeSocket.last.say(...back(users(me(true), ben), status("started"), ok("story_update")));
+            expect(drafts.draft()).toBeNull();
+            expect(drafts.takeAll().map(({ text }) => text)).toEqual(["Then it rained."]);
+            expect(drafts.takeAll()).toEqual([]);
+        });
+
+        it("does not go into another round when the fire went out", () => {
+            cutConnection();
+            FakeSocket.last.say(failed("reconnect_result", "user not found"));
+            sitDown(status("started"));
+            expect(FakeSocket.last.sentOf("submit_text")).toHaveLength(0);
+            expect(drafts.draft()).toEqual({ key: "LAKE|opening", text: "Once." });
+        });
+
         it("cannot be sent without a connection", () => {
             FakeSocket.last.end();
             expect(session.submit("Twice.")).toBe(false);
@@ -231,6 +249,50 @@ describe("GameSession", () => {
             FakeSocket.last.say(ok("room_closed", { roomId: "LAKE" }));
             expect(session.notice()).toContain("went out");
         });
+    });
+
+    it("starts with my own story when the others began another round while I was away", () => {
+        const me = (hasStory: boolean) => users(user("Me", { id: "me1", hasStory }), ben);
+        sitDown(status("started"), me(true), ok("story_update", story("Ben", 1)));
+        expect(session.deskKey()).toContain("Ben");
+        cutConnection();
+        FakeSocket.last.say(me(false), status("started"));
+        FakeSocket.last.say(ok("reconnect_result", { roomId: "LAKE", clientId: "me1" }));
+        expect(session.room().story).toBeNull();
+        expect(session.deskKey()).toBe("LAKE|opening");
+    });
+
+    it("sits down also when somebody starts at the same moment", () => {
+        session.join("LAKE", "Me", 2);
+        FakeSocket.last.say(users(user("Me", { id: "me1" }), ben), status("started"));
+        FakeSocket.last.say(ok("join_room_result", { roomId: "LAKE", clientId: "me1", token: "secret" }));
+        expect(session.canSend()).toBe(false);
+        FakeSocket.last.say(users(user("Me", { id: "me1" }), ben), status("started"));
+        expect(session.canSend()).toBe(true);
+    });
+
+    it("does not light a new fire where only sleepers sit", () => {
+        const all = ["MOONLAKE", "FOXHILL", "OWLWOOD", "STARHILL", "PINEROCK", "MOSSCAVE", "NIGHTOWL"];
+        FakeSocket.last.say(
+            ok(
+                "room_list_update",
+                all.map(roomId => ({ roomId, playerCount: 0, started: false }))
+            )
+        );
+        session.join(null, "Me", 0);
+        expect(FakeSocket.last.sentOf("join_room")).toMatchObject([{ data: { roomId: "FIREFLY" } }]);
+        expect(session.rooms()).toEqual([]);
+    });
+
+    it("takes a double tap for one vote", () => {
+        sitDown(status("ended"));
+        session.voteRestart();
+        jest.advanceTimersByTime(200);
+        session.voteRestart();
+        expect(FakeSocket.last.sentOf("vote_restart")).toHaveLength(1);
+        jest.advanceTimersByTime(500);
+        session.voteRestart();
+        expect(FakeSocket.last.sentOf("vote_restart")).toHaveLength(2);
     });
 
     it("leaves and forgets the seat and the draft", () => {

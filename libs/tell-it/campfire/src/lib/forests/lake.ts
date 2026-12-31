@@ -4358,10 +4358,9 @@ sky  northern lights, cranes, falling stars · water  the mirror · mist  sheets
     /** half of the drawn width. A phone gets only what it can show; on its side the camp stands left, so more is needed on the right */
     const measureWidth = () => {
         smallScreen = innerWidth <= 500;
+        // The keyboard changes the height, so the width must not depend on it
         return smallScreen
-            ? innerHeight < 700
-                ? 390
-                : 300
+            ? 390
             : Math.min(
                   1000,
                   innerHeight < 500 ? 1000 : Math.round(innerWidth / 2 / (innerWidth < 760 ? 0.62 : 1)) + 80

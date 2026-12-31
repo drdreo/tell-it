@@ -1,5 +1,4 @@
 import { CampPerson, CampPicture } from "@tell-it/campfire";
-import { firstLetter } from "@tell-it/utils";
 
 /** So many of the drawn people can be picked, the others are for players who did not pick */
 export const LOOKS_TO_PICK = 6;
@@ -9,11 +8,11 @@ export function randomLook(): number {
 }
 
 /** Me and two friends at the fire */
-export function homePicture(name: string, look: number): CampPicture {
+export function homePicture(look: number): CampPicture {
     const [waiting, writing] = [3, 4, 1].filter(other => other !== look);
     return {
         people: [
-            person({ id: "me", look, letter: name.trim() ? firstLetter(name) : "", me: true }),
+            person({ id: "me", look, me: true }),
             person({ id: "friend1", look: waiting, pose: "wait" }),
             person({ id: "friend2", look: writing, pose: "write" })
         ],
@@ -23,5 +22,5 @@ export function homePicture(name: string, look: number): CampPicture {
 }
 
 function person(more: Partial<CampPerson> & { id: string; look: number }): CampPerson {
-    return { name: "", letter: "", pose: "", text: "", away: false, me: false, ...more };
+    return { name: "", pose: "", text: "", away: false, me: false, ...more };
 }

@@ -29,11 +29,13 @@ import { fireWords, toPaperWords } from "./fire-words";
                 </div>
             }
             <tell-it-dock class="contents" />
-            @if (!view.dock() && !view.room().finishVotes.length) {
+            @if (!view.dock()) {
                 <div class="nav">
-                    <button type="button" class="btn" (click)="view.toggleDock('ask')">
-                        <span>Finish and read</span>
-                    </button>
+                    @if (!view.room().finishVotes.length) {
+                        <button type="button" class="btn" (click)="view.toggleDock('ask')">
+                            <span>Finish and read</span>
+                        </button>
+                    }
                     <button type="button" class="btn" (click)="view.toggleDock('help')"><span>Rules</span></button>
                     <button type="button" class="btn" (click)="view.toggleDock('leave')"><span>Leave</span></button>
                 </div>

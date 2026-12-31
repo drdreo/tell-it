@@ -112,8 +112,11 @@ export class WriteComponent {
         setTimeout(() => this.keepInSight(), KEYBOARD_DELAY);
     }
 
+    /** The box also loses the focus when this screen goes away, but then the next one decides about the fire */
     protected stopTyping(): void {
-        this.stage.burn(CALM);
+        if (this.view.screen().name === "write") {
+            this.stage.burn(CALM);
+        }
     }
 
     protected send(): void {

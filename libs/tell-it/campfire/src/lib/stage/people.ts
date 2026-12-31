@@ -15,7 +15,7 @@ const FAR_SIDE = 180;
 const CROWD = 7;
 const CROWDED_FAR_SIDE = 230;
 /** More people than this have no room for name tags */
-const MOST_TAGS = 8;
+export const MOST_TAGS = 8;
 /** Name tags are this many letters wide. When the letters are so large that one fills the screen, there are none */
 const TAG_WIDTH = 17.5;
 const SCREEN_MARGIN = 32;

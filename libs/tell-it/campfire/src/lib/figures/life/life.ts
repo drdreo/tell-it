@@ -51,8 +51,9 @@ export class Life {
         if (this.world.still()) {
             return;
         }
-        this.everybody = this.everybody.filter(p => p.isShown());
-        for (const sitter of sitters) {
+        const present = new Set(sitters);
+        this.everybody = this.everybody.filter(p => present.has(p.sitter) && p.isShown());
+        for (const sitter of present) {
             let actor = this.everybody.find(p => p.sitter === sitter);
             if (!actor) {
                 actor = new Actor(sitter, this.now);

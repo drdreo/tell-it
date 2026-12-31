@@ -4,7 +4,7 @@
     pointer-events: none;
 }
 
-#app :is(button, input, textarea, .sheet, .page, .dock, .surface) {
+#app :is(button, input, textarea, .sheet, .page, .dock) {
     pointer-events: auto;
 }
 

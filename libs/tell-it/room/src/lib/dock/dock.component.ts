@@ -60,7 +60,7 @@ export class DockComponent {
             if (this.question()) {
                 // Somebody else may ask while I read something, then the focus stays where it is
                 setTimeout(() => this.showQuestion(!!name));
-            } else if (wasOpen) {
+            } else if (wasOpen || this.host.contains(document.activeElement)) {
                 untracked(() => this.focusScreen());
             }
             wasOpen = name;

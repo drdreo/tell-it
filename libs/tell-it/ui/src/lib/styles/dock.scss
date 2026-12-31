@@ -67,14 +67,6 @@ body:has(.places) .bar {
     font: 800 1.375rem/1.1 var(--fun);
 }
 
-.invite {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
 .roomname {
     font-size: min(4rem, 14.5cqw);
     line-height: 0.9;
@@ -84,5 +76,25 @@ body:has(.places) .bar {
 
 .names {
     list-style: none;
+    display: none;
+}
+
+.names.many {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    /* The next row peeks out, so that one sees that there are more */
+    max-height: min(7.2rem, 15svh);
+    overflow-y: auto;
+}
+
+.names.many li {
+    padding: 0.05rem 0.55rem 0.15rem;
+    border-radius: 1rem;
+    background: var(--night);
+}
+
+.names.many span {
     display: none;
 }

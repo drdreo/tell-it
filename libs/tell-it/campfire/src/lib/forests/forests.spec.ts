@@ -135,7 +135,11 @@ describe.each(forests)("forest %s", (key, { createForest, styles }) => {
     });
 
     it("only styles its own world", () => {
-        const rules = styles.replace(/\/\*[\s\S]*?\*\//g, "").match(/^[^\s@}][^{]*(?=\{)/gm) ?? [];
+        const rules =
+            styles
+                .replace(/\/\*[\s\S]*?\*\//g, "")
+                .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "")
+                .match(/^\s*[^\s@}][^{};]*(?=\{)/gm) ?? [];
         expect(rules.length).toBeGreaterThan(5);
         rules.forEach(rule => expect(rule).toContain(`[data-scene="${key}"]`));
     });

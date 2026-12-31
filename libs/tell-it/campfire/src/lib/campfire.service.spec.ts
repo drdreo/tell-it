@@ -29,7 +29,6 @@ const person = (id: string, more: Partial<CampPerson> = {}): CampPerson => ({
     id,
     name: id,
     look: 1,
-    letter: id[0],
     pose: "",
     text: "",
     away: false,
@@ -103,7 +102,7 @@ describe("CampfireService", () => {
     it("shows names and texts as they are written, never as HTML", () => {
         service.mount(host);
         const evil = `<img src=x onerror="alert(1)">`;
-        service.draw(picture(person("a", { me: true }), person("b", { name: evil, letter: "<", text: evil })));
+        service.draw(picture(person("a", { me: true }), person("b", { name: evil, text: evil })));
         expect(host.querySelector("img")).toBeNull();
         const tag = all(".person")[1].querySelector(".tag");
         expect(tag?.querySelector("b")?.textContent).toBe(evil);

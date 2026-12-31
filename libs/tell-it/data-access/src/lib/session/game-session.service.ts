@@ -46,6 +46,8 @@ const ROOM_OPTIONS = {
 /** Without a token the server needs a moment until it knows that the old connection is gone */
 const RESUME_RETRIES = 3;
 const RETRY_PAUSE = 1000;
+/** The server takes a vote back when it comes twice, and that is not what a double tap means */
+const DOUBLE_TAP = 450;
 
 /** My seat and the state of the room. It lives as long as the app, because the first messages of a room come early */
 @Injectable({ providedIn: "root" })
@@ -76,6 +78,9 @@ export class GameSession {
     /** Not enough people are here to start */
     readonly startRefused$ = new Subject<void>();
 
+    /** Also the rooms that nobody sits in at the moment, they still have their seats */
+    private takenNames: string[] = [];
+    private lastVote = 0;
     private wish: JoinWish | null = null;
     /** Messages about a room that come before the server tells which seat is mine */
     private held: WebSocketSuccessEvent[] | null = null;
@@ -112,12 +117,13 @@ export class GameSession {
         const memory = tabStore.read<Pick<RoomState, "lines" | "place">>(MEMORY);
         this.room.set({ ...EMPTY_ROOM, ...memory });
         this.phase.set("resuming");
+        this.drafts.doubt();
         this.askForSeat();
     }
 
     leave(): void {
         this.leaveQuietly();
-        this.drafts.clear();
+        this.drafts.forget();
         this.notice.set("");
         this.router.navigateByUrl("/");
     }
@@ -127,11 +133,11 @@ export class GameSession {
     }
 
     voteFinish(): boolean {
-        return this.act({ type: "vote_finish" });
+        return this.vote({ type: "vote_finish" });
     }
 
     voteRestart(): boolean {
-        return this.act({ type: "vote_restart" });
+        return this.vote({ type: "vote_restart" });
     }
 
     setPlace(place: string): boolean {
@@ -145,12 +151,24 @@ export class GameSession {
             return false;
         }
         this.drafts.markSent(key, text);
-        this.connection.check();
         return true;
     }
 
+    private vote(action: WebSocketAction): boolean {
+        const now = Date.now();
+        if (now - this.lastVote < DOUBLE_TAP) {
+            return false;
+        }
+        this.lastVote = now;
+        return this.act(action);
+    }
+
     private act(action: WebSocketAction): boolean {
-        return this.canSend() && this.connection.send(action);
+        if (!this.canSend() || !this.connection.send(action)) {
+            return false;
+        }
+        this.connection.check();
+        return true;
     }
 
     private greet(): void {
@@ -168,13 +186,11 @@ export class GameSession {
 
     private askToJoin(): void {
         const wish = this.wish;
-        const rooms = this.rooms();
         const isAsked = this.held || this.seat();
-        if (!wish || isAsked || (wish.room === null && !rooms)) {
+        if (!wish || isAsked || (wish.room === null && !this.rooms())) {
             return;
         }
-        const taken = (rooms ?? []).map(({ roomId }) => roomId);
-        const roomId = wish.room ?? newRoomName(taken, Math.random());
+        const roomId = wish.room ?? newRoomName(this.takenNames, Math.random());
         const data = { gameType: "tellit", roomId, playerName: wish.name, useToken: true } as const;
         this.isFull = false;
         if (
@@ -206,6 +222,7 @@ export class GameSession {
         }
         switch (message.type) {
             case "room_list_update":
+                this.takenNames = message.data.map(({ roomId }) => roomId);
                 this.rooms.set(message.data.filter(({ playerCount }) => playerCount > 0));
                 if (this.phase() === "joining") {
                     this.askToJoin();
@@ -287,7 +304,8 @@ export class GameSession {
         this.keepSeat({ room: roomId, clientId, token });
         this.room.set(EMPTY_ROOM);
         this.applyHeld();
-        // Tells if the round is already running. The state is complete with the answer
+        // The state is complete with the answer, also when somebody just started the round
+        this.room.update(room => ({ ...room, status: null }));
         this.connection.send({ type: "request_update" });
     }
 
@@ -296,8 +314,8 @@ export class GameSession {
             return;
         }
         this.keepSeat({ room: roomId, clientId, token: token || this.seat()?.token });
-        // Votes are only told when there are some
-        this.room.update(room => ({ ...room, finishVotes: [], restartVotes: [] }));
+        // These are only told when there are some, and it may be another round by now
+        this.room.update(room => ({ ...room, story: null, stories: null, finishVotes: [], restartVotes: [] }));
         this.applyHeld();
         this.finishSync();
     }
@@ -325,11 +343,18 @@ export class GameSession {
     }
 
     private settleDraft(): void {
-        if (this.phase() === "seated" && deliveryOf(this.drafts.draft(), this.deskKey()) === "arrived") {
-            // An ended round still needs it, to find out if the line made it into a story
-            if (this.room().status !== "ended") {
-                this.drafts.clear();
-            }
+        // An ended round still needs it, to find out if the line made it into a story
+        if (this.phase() !== "seated" || this.room().status === "ended") {
+            return;
+        }
+        if (this.room().status === "waiting") {
+            this.drafts.forgetUnsure();
+        }
+        const delivery = deliveryOf(this.drafts.draft(), this.deskKey());
+        if (delivery === "arrived") {
+            this.drafts.clear();
+        } else if (delivery === "unsure") {
+            this.drafts.setAside();
         }
     }
 
@@ -338,12 +363,14 @@ export class GameSession {
         const draft = this.drafts.draft();
         if (draft && deliveryOf(draft, this.deskKey()) === "waiting") {
             this.connection.send({ type: "submit_text", data: { text: draft.text } });
+            this.drafts.markSent(draft.key, draft.text);
         }
     }
 
     private holdSeat(): void {
         this.held = null;
         if (this.seat() && this.phase() !== "away") {
+            this.drafts.doubt();
             this.phase.set("resuming");
         }
     }
@@ -370,6 +397,8 @@ export class GameSession {
     /** room: where I can sit down again */
     private loseSeat(notice: string, room?: string): void {
         const wished = this.wish?.room;
+        // Another round must not get this line by itself
+        this.drafts.takeBack();
         this.forgetSeat();
         this.notice.set(notice);
         this.goTo(room ?? wished ?? "");

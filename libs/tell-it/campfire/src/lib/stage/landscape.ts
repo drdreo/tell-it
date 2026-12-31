@@ -94,6 +94,11 @@ export class Landscape {
         this.forest?.frame?.(0, FIRST_PICTURE);
     }
 
+    /** The present picture once more */
+    repaint(): void {
+        this.forest?.frame?.(0, isStill() ? FIRST_PICTURE : this.t);
+    }
+
     private wantedTime(forest: Forest): number {
         return timeOfDay(this.lines, this.isOver, forest.times.length);
     }

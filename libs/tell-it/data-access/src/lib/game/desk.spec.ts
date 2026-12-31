@@ -39,6 +39,29 @@ describe("desk", () => {
         expect(lostLine(null, room.state)).toBe("");
     });
 
+    it("compares whole lines when the server sends them", () => {
+        const draft = { key: "k", text: "No", sent: true };
+        const room = started(true).stories({ ...story("Ben", 1), text: "Nobody knew.", lines: ["Nobody knew."] });
+        expect(lostLine(draft, room.state)).toBe("No");
+        expect(lostLine(draft, started(true).stories({ ...story("Ben", 1), text: "One. No" }).state)).toBe("");
+    });
+
+    it("tells the same first line of two players with the same name apart", () => {
+        const twins = new TestRoom()
+            .users(user("Me", { hasStory: true }), user("Sam", { id: "s1" }), user("Sam", { id: "s2" }))
+            .status("started");
+        const first = keyOf(twins.story({ ...story("Sam", 1), authorId: "s1" }));
+        expect(keyOf(twins.story({ ...story("Sam", 1), authorId: "s2" }))).not.toBe(first);
+        expect(keyOf(twins.story(story("Sam", 1)))).toBe(first);
+    });
+
+    it("does not know if a line arrived when the connection was lost and the story moved", () => {
+        const room = started(true).story(story("Ben", 3));
+        const draft = { key: "LAKE|Ben|1|A line.", text: "Then it rained.", sent: true, unsure: true };
+        expect(deliveryOf(draft, keyOf(room))).toBe("unsure");
+        expect(deliveryOf({ ...draft, key: keyOf(room) }, keyOf(room))).toBe("waiting");
+    });
+
     it("shows the joined text when an older server sends no lines", () => {
         expect(linesOf({ text: "One. Two." })).toEqual(["One. Two."]);
         expect(linesOf({ text: "One. Two.", lines: ["One", "Two."] })).toEqual(["One", "Two."]);

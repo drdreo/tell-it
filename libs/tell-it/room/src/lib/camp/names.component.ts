@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { MOST_TAGS } from "@tell-it/campfire";
 import { StageDirector } from "./stage-director.service";
 
-/** The names below the fire, for very large text. There is no room for them next to the people then */
+/** The names below the fire, for large groups and very large text. There is no room for them next to the people then */
 @Component({
     selector: "tell-it-names",
     template: `
@@ -12,9 +13,10 @@ import { StageDirector } from "./stage-director.service";
             </li>
         }
     `,
-    host: { class: "names", role: "list" },
+    host: { class: "names", role: "list", "[class.many]": "picture().people.length > most" },
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NamesComponent {
+    protected readonly most = MOST_TAGS;
     protected readonly picture = inject(StageDirector).picture;
 }

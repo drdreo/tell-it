@@ -78,7 +78,8 @@ describe("Speech", () => {
         speech.stop();
     });
 
-    it("uses the voice of the phone when the worker fails", async () => {
+    /** A phone that says everything at once */
+    function phone(): string[] {
         const said: string[] = [];
         const speak = (utterance: { text: string; onend?: () => void }) => {
             said.push(utterance.text);
@@ -90,6 +91,35 @@ describe("Speech", () => {
             }
         });
         Object.assign(window, { speechSynthesis: { speak, cancel: () => undefined } });
+        return said;
+    }
+
+    it("does not pay for more when loading ahead fails", async () => {
+        const said = phone();
+        const end = read();
+        await answer("One.");
+        http.expectOne(request => request.body.input.text === "Two.").flush("", { status: 500, statusText: "Broken" });
+        await settle();
+        await endLine();
+        expect(await end).toBe("finished");
+        expect(said).toEqual(["", "Two.", "Three."]);
+        http.verify();
+        delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+    });
+
+    it("does not pay for more when a recording cannot be played", async () => {
+        phone();
+        const end = read();
+        await answer("One.");
+        await answer("Two.");
+        player.onerror?.(new Event("error"));
+        expect(await end).toBe("finished");
+        http.verify();
+        delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+    });
+
+    it("uses the voice of the phone when the worker fails", async () => {
+        const said = phone();
         const end = read();
         http.expectOne(() => true).flush("", { status: 500, statusText: "Broken" });
         expect(await end).toBe("finished");
