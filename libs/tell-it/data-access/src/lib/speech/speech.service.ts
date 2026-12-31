@@ -50,9 +50,12 @@ export class Speech {
 
     stop(): void {
         this.run++;
+        if (this.speaking()) {
+            // The first use of the phone's voice can block the browser for seconds, even to cancel nothing
+            this.phone?.cancel();
+        }
         this.speaking.set(false);
         this.player.pause();
-        this.phone?.cancel();
         this.endLine?.();
         this.endLine = undefined;
     }

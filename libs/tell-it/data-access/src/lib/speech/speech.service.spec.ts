@@ -60,6 +60,14 @@ describe("Speech", () => {
         expect(spoken).toEqual([0]);
     });
 
+    it("leaves the voice of the phone alone when nothing is read", () => {
+        const cancel = jest.fn();
+        Object.assign(window, { speechSynthesis: { speak: jest.fn(), cancel } });
+        speech.stop();
+        expect(cancel).not.toHaveBeenCalled();
+        delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+    });
+
     it("says when nothing can speak, and asks again the next time", async () => {
         const end = read();
         http.expectOne(() => true).flush("", { status: 500, statusText: "Broken" });
