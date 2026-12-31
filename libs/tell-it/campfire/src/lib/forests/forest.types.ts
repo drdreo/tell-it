@@ -27,6 +27,12 @@ export interface ForestKit {
     };
     /** Reduced motion: every time of day is a still picture */
     still(): boolean;
+    /** Where the others sit, in units of the camp, and how large they are. I am not in it. Without it nobody has a shadow */
+    people?(): readonly { readonly x: number; readonly y: number; readonly s: number }[];
+    /** Builds this forest again because it needs other drawings, for example after the window got wider */
+    rebuild?(): void;
+    /** A gust from -1 to 1 bends the flames, then they calm down again */
+    gust?(strength: number): void;
 }
 
 export interface Forest {

@@ -1,0 +1,517 @@
+/* The stage of the campfire. The forests bring their own styles, which come after these. */
+
+#world {
+    --px: 0;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #0a1f28;
+}
+
+/* A layer of the landscape. The stage moves it, --px and --k let it follow the finger. */
+.layer {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2000px;
+    margin-left: -1000px;
+    transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.25, 1);
+    will-change: transform;
+    pointer-events: none;
+}
+
+.layer > :is(svg, canvas, div) {
+    position: absolute;
+    transform: translateX(calc(var(--px) * var(--k, 0px)));
+}
+
+.layer > svg {
+    display: block;
+    overflow: visible;
+}
+
+#campwrap {
+    position: absolute;
+    inset: 0;
+}
+
+/* Everything in the camp is placed in these units */
+#camp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 360px;
+    height: 400px;
+    transform-origin: 0 0;
+    transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+#floor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 360px;
+    height: 400px;
+    pointer-events: none;
+}
+
+#floor > svg {
+    position: absolute;
+    display: block;
+    overflow: visible;
+}
+
+/* On the way to another forest */
+#back,
+#floor,
+#fore {
+    transition: opacity 0.36s;
+}
+
+.away :is(#back, #floor, #fore) {
+    opacity: 0;
+}
+
+.jump .layer,
+.jump #camp {
+    transition: none;
+}
+
+.timejump,
+.timejump * {
+    transition: none !important;
+}
+
+.calm *,
+.asleep * {
+    animation-play-state: paused !important;
+}
+
+/* ---------- the fire ---------- */
+
+.hearthbox {
+    position: absolute;
+    z-index: 23;
+    left: 180px;
+    top: 240px;
+    width: 0;
+    height: 0;
+}
+
+.hearthbox canvas {
+    position: absolute;
+    left: -130px;
+    top: -386px;
+    width: 260px;
+    height: 400px;
+    pointer-events: none;
+}
+
+.logs {
+    position: absolute;
+    left: -44px;
+    top: -20px;
+    width: 88px;
+    pointer-events: none;
+}
+
+.hearth {
+    position: absolute;
+    left: -44px;
+    top: -96px;
+    width: 88px;
+    height: 112px;
+    padding: 0;
+    border: 0;
+    border-radius: 2.5rem;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- the people ---------- */
+
+.person {
+    /* Ends the inheritance here, so that a flicker does not restyle every line of every person */
+    --flick: 1;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 0.9s cubic-bezier(0.3, 1.2, 0.4, 1),
+        opacity 0.6s;
+}
+
+.person .body {
+    position: absolute;
+    left: -45px;
+    top: -54px;
+    width: 90px;
+    height: 108px;
+    scale: var(--s, 1);
+    transition: transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.person.coming {
+    opacity: 0;
+}
+
+.person.coming .body {
+    transform: translateY(26px);
+}
+
+.person .fig {
+    will-change: transform;
+}
+
+#world :is(.hearth, .person):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+[data-view="write"] .person.me {
+    opacity: 0;
+}
+
+.fig {
+    display: block;
+    width: 90px;
+    height: 108px;
+    overflow: visible;
+}
+
+/*
+ * One drawing holds all poses: .v arms and things, .e eyes, .mo mouths. The class on .fig picks one for the still
+ * picture, data-p, -e and -m do it when the people move.
+ */
+.fig :is(.v, .e, .mo) {
+    display: none;
+}
+
+.fig:not(.write, .wait, .yes, .away) .w:not([data-p]) :is(.v0, .e0, .m0),
+.fig.write .w:not([data-p]) :is(.v1, .e1, .m1),
+.fig.wait .w:not([data-p]) :is(.v2, .e0, .m0),
+.fig.yes .w:not([data-p]) :is(.v3, .e2, .m2),
+.fig.away .w:not([data-p]) :is(.v4, .e3, .m1) {
+    display: inline;
+}
+
+.fig [data-p="0"] .v0,
+.fig [data-p="1"] .v1,
+.fig [data-p="2"] .v2,
+.fig [data-p="3"] .v3,
+.fig [data-p="4"] .v4,
+.fig [data-e="0"] .e0,
+.fig [data-e="1"] .e1,
+.fig [data-e="2"] .e2,
+.fig [data-e="3"] .e3,
+.fig [data-m="0"] .m0,
+.fig [data-m="1"] .m1,
+.fig [data-m="2"] .m2,
+.fig [data-m="3"] .m3 {
+    display: inline;
+}
+
+.fig .up {
+    transform: rotate(var(--lean, var(--l0, 0deg)));
+}
+
+.fig .hd {
+    transform: rotate(var(--nod, var(--n0, 0deg)));
+}
+
+.fig .sm {
+    opacity: 0;
+}
+
+/* The still poses from the side */
+.write .wR {
+    --lean: 7deg;
+    --nod: 13deg;
+}
+
+.wait .wR {
+    --lean: 2deg;
+    --nod: 0deg;
+}
+
+.yes .wR {
+    --lean: -3deg;
+    --nod: -7deg;
+}
+
+.away .wR {
+    --lean: 9deg;
+}
+
+.fig.away .wR .hd {
+    transform: translate(2px, 3px) rotate(20deg);
+}
+
+/* From the front */
+.wF {
+    --nod: 3deg;
+}
+
+.fig:is(.write, .wait, .yes, .away) :is(.wF, .wB) {
+    --lean: 0deg;
+}
+
+.fig.write .wF .hd {
+    transform: translateY(2.4px) rotate(-3deg);
+}
+
+.yes .wF {
+    --nod: -5deg;
+}
+
+.fig.away .wF .hd {
+    transform: translateY(6px) rotate(9deg);
+}
+
+/* From behind */
+.wB {
+    --nod: 1deg;
+}
+
+.fig.write .wB {
+    --lean: -3deg;
+}
+
+.fig.write .wB .hd {
+    transform: translate(-2px, 4.5px) rotate(-9deg);
+}
+
+.yes .wB {
+    --nod: -5deg;
+}
+
+.fig.away .wB .hd {
+    transform: translateY(5px) rotate(9deg);
+}
+
+/* The second, stronger light of the fire */
+.fig .l2 {
+    visibility: hidden;
+}
+
+.fig [data-f="2"] .l2 {
+    visibility: visible;
+}
+
+/* The look picker shows head and shoulders. --hy is the height of the face in the drawing */
+.picker .fig {
+    --z: 1.3;
+    left: 50%;
+    top: 0;
+    width: calc(90px * var(--z));
+    height: calc(108px * var(--z));
+    margin: calc(2.05rem - var(--hy) * var(--z) * 1px) 0 0 calc(-45px * var(--z));
+    transform-origin: 50% calc(var(--hy) * var(--z) * 1px);
+}
+
+/* ---------- name tags ---------- */
+
+/* They keep their size on the screen: --tag makes up for the scale of the camp, --dx keeps them inside */
+.person .tag {
+    position: absolute;
+    left: 0;
+    top: calc(54px * var(--s, 1) - 1px);
+    width: max-content;
+    max-width: 8.5rem;
+    padding: 0.12rem 0.6rem 0.2rem;
+    border-radius: 0.8rem;
+    background: #0b222c;
+    color: #fff6e4;
+    font-size: 1rem;
+    line-height: 1.15;
+    text-align: center;
+    transform: translateX(calc(-50% + var(--dx, 0px))) scale(var(--tag, 1));
+    transform-origin: 50% 0;
+    transition: opacity 0.4s;
+}
+
+.person .tag b {
+    display: block;
+    font: 700 1.0625rem/1.15 var(--fun);
+}
+
+.person .tag span {
+    color: #ffd596;
+}
+
+.person.up .tag {
+    top: auto;
+    bottom: calc(54px * var(--s, 1) + 4px);
+    transform-origin: 50% 100%;
+}
+
+#camp[data-tags="off"] .tag,
+#camp.many .tag {
+    opacity: 0;
+}
+
+.tiny .person .tag span {
+    display: none;
+}
+
+/* The one across the fire sits before the best part of the forest: only the name, what they do can be seen */
+.person.far .tag span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- the paper planes ---------- */
+
+.plane {
+    position: absolute;
+    z-index: 40;
+    left: -10px;
+    top: -13px;
+    width: 20px;
+    height: 26px;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+}
+
+.plane svg {
+    display: block;
+    width: 40px;
+    height: 52px;
+    margin: -13px -10px;
+    overflow: visible;
+}
+
+.plane path,
+.folding path {
+    fill: #d9c7a4;
+}
+
+.plane :is(.kl, .kr) {
+    fill: #a58d6c;
+}
+
+.plane :is(.el, .er) {
+    opacity: 0;
+}
+
+.plane[data-lit="left"] .wl,
+.plane[data-lit="right"] .wr {
+    fill: #fff2d2;
+}
+
+.plane[data-lit="left"] .kr,
+.plane[data-lit="right"] .kl {
+    fill: #7d6a55;
+}
+
+.plane[data-lit="left"] .el,
+.plane[data-lit="right"] .er {
+    opacity: 1;
+    fill: #ffcb60;
+}
+
+/* The written page while it is folded, before everything else */
+.folding {
+    position: fixed;
+    z-index: 30;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.folding svg {
+    position: absolute;
+    left: -100px;
+    top: -100px;
+    width: 200px;
+    height: 200px;
+    overflow: visible;
+}
+
+.folding .p0 {
+    fill: #fff5e3;
+}
+
+.folding .wl {
+    fill: #fbe9c8;
+}
+
+.folding .wr {
+    fill: #e6d3ae;
+}
+
+.folding .kl {
+    fill: #a58d6c;
+}
+
+.folding .kr {
+    fill: #7d6a55;
+}
+
+.folding p {
+    position: absolute;
+    margin: 0;
+    overflow: hidden;
+    color: #16252c;
+    font: 500 1rem/1.35 var(--text);
+}
+
+/* ---------- the fox ---------- */
+
+.wild,
+.wild canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.wild {
+    z-index: 13;
+    width: 0;
+    height: 0;
+}
+
+.wild canvas {
+    width: 104px;
+    height: 82px;
+}
+
+.wild i {
+    position: absolute;
+    border-radius: 40%;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* The jungle has other animals */
+[data-scene="jungle"] .wild {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #world,
+    #world * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
